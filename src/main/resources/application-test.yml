@@ -5,10 +5,6 @@ server:
 mybatis:
   mapper-locations: classpath:mapper/*Mapper.xml
 spring:
-  boot:
-    admin:
-      client:
-        url: http://localhost:9001
   application:
     name: aix-framework
   servlet:

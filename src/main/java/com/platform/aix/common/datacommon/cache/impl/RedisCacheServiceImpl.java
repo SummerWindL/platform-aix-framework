@@ -130,30 +130,34 @@ public abstract class RedisCacheServiceImpl<PK extends Serializable, T extends K
 
     @Override
     public void deleteCache(PK pk) {
-        Map<String, Map<PK, T>> redisMap = new HashMap<>();
-        Map<PK, T> beanMap = new HashMap<>();
-        redisMap.put(className, beanMap);
         T entity = memory_cache.get(pk);
         delete(pk);
         memory_cache.remove(pk);
-        beanMap.put(pk, entity);
-        pipeWriteService.deleteOne(redisMap);
+        if (dataServiceConfig.isUseRedis()) {
+            Map<String, Map<PK, T>> redisMap = new HashMap<>();
+            Map<PK, T> beanMap = new HashMap<>();
+            beanMap.put(pk, entity);
+            redisMap.put(className, beanMap);
+            pipeWriteService.deleteOne(redisMap);
+        }
     }
 
     @Override
     public List<PK> deleteCache(Iterable<T> entities) {
         List<PK> pkList = new ArrayList<>();
-        Map<String, Map<PK, T>> redisMap = new HashMap<>();
-        Map<PK, T> beanMap = new HashMap<>();
-        redisMap.put(className, beanMap);
         entities.forEach(entity -> {
             PK pk = entity.getId();
             delete(pk);
             memory_cache.remove(pk);
-            beanMap.put(pk, entity);
             pkList.add(pk);
         });
-        pipeWriteService.deleteOne(redisMap);
+        if (dataServiceConfig.isUseRedis()) {
+            Map<String, Map<PK, T>> redisMap = new HashMap<>();
+            Map<PK, T> beanMap = new HashMap<>();
+            entities.forEach(entity -> beanMap.put(entity.getId(), entity));
+            redisMap.put(className, beanMap);
+            pipeWriteService.deleteOne(redisMap);
+        }
         return pkList;
     }
 
@@ -191,6 +195,9 @@ public abstract class RedisCacheServiceImpl<PK extends Serializable, T extends K
     }
 
     protected List<T> getAllFromRedis() {
+        if (!dataServiceConfig.isUseRedis()) {
+            return new ArrayList<>();
+        }
         if (Strings.isNullOrEmpty(className)) {
             className = getTClass().getName();
             redisSerializer = new FastJsonRedisSerializer<>(getTClass());

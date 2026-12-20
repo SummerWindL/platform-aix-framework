@@ -20,7 +20,7 @@ spring:
           # 本地
           url: jdbc:postgresql://localhost:5432/aixdb?stringtype=unspecified&currentSchema=aix
           username: postgres
-          password: ENC(pISTbvTH8w1pnujfBd6Z5ORvhL1nIU8i)
+          password: ENC(xFiozk5HD0j56fydUg2o+g==)
           driver-class-name: org.postgresql.Driver # 3.2.0开始支持SPI可省略此配置
 #          url: jdbc:oracle:thin:@//192.168.101.95:1521/orcl
 #          username: BS306_DEV_20220707

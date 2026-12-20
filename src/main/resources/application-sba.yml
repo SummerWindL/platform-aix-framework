@@ -1,0 +1,6 @@
+# Spring Boot Admin 客户端（可选，需要本地/可访问的 admin server http://localhost:9001）
+spring:
+  boot:
+    admin:
+      client:
+        url: http://localhost:9001

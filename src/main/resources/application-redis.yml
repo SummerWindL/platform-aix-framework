@@ -1,3 +1,10 @@
+# Redis 配置 - 启用此 profile 时会开启 Redis 缓存
+# 使用方式: 在 IDEA Active profiles 中添加 redis
+
+# 开启 Redis 缓存
+cacheType:
+  useRedis: true
+
 spring:
   redis:
     database: 0

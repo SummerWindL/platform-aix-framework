@@ -52,7 +52,8 @@ public class PlatformAixApplication implements CommandLineRunner {
     private ExecutorService aixDrawExecutor;
 
     public static void main(String[] args) {
-        SpringApplication.run(PlatformAixApplication.class);
+        // 把命令行参数传进去，否则 --spring.profiles.active=... 不会生效
+        SpringApplication.run(PlatformAixApplication.class, args);
     }
 
     @Override

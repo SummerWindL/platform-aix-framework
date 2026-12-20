@@ -45,7 +45,7 @@ public class RestHighLevelClientConfig {
     private boolean esEnabled;
 
     @Bean
-    @ConditionalOnProperty(value = "esEnabled", matchIfMissing = false)
+    @ConditionalOnProperty(prefix = "es", name = "esEnabled", havingValue = "true")
     public RestClientBuilder restClientBuilder() {
         log.info("开始构建 --- restClientBuilder");
         RestClientBuilder restClientBuilder = RestClient.builder(
@@ -70,7 +70,7 @@ public class RestHighLevelClientConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(value = "esEnabled", matchIfMissing = false)
+    @ConditionalOnProperty(prefix = "es", name = "esEnabled", havingValue = "true")
     public RestHighLevelClient restHighLevelClient(RestClientBuilder restClientBuilder) {
         log.info("创建 RestHighLevelClient ");
         return new RestHighLevelClient(restClientBuilder);

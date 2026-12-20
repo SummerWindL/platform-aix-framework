@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import static org.junit.Assert.assertEquals;
@@ -22,6 +23,7 @@ import static org.junit.Assert.assertNotEquals;
  * @version V1.0.0
  * @date 2025年04月25日 16:33
  */
+@ActiveProfiles("minimal")
 public class JasyptEncryptionTest extends PlatformAixApplicationTests {
 
     // 密钥
@@ -64,7 +66,7 @@ public class JasyptEncryptionTest extends PlatformAixApplicationTests {
     @Test
     public void testSpringBootEncryption() {
         // 使用Spring Boot集成的加密器
-        String originalText = "";
+        String originalText = "root";
 
         // 加密
         String encryptedText = stringEncryptor.encrypt(originalText);

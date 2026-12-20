@@ -1,6 +1,6 @@
-# RestHighLevelClientConfig
+# es profile 激活时才加载本文件；RestHighLevelClientConfig 根据 es.esEnabled 创建 ES 客户端
 es:
-  esEnabled: false  # 不启用es
+  esEnabled: true
   charset: UTF-8
   client:
     connectTimeOut: 5000

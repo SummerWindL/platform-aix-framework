@@ -22,19 +22,30 @@ logging:
 spring:
   main:
     allow-bean-definition-overriding: true # 存在repo相同的情况 原phis的存储过程与aigw重名
-  # 禁用 es 模块，需要启用es模块 注释此配置
+  # ES 客户端由 RestHighLevelClientConfig 按 es.esEnabled 条件装配（见 application-es.yml）。
+  # 这里固定排除 Spring Boot 默认的 ElasticsearchRestClientAutoConfiguration，避免与自定义客户端冲突。
   autoconfigure:
     exclude:
       - org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration
 
+  # 启动时按需选择 profile：在 IDEA Run Configuration 的 Active profiles 里填下面的预设组，
+  # 也可以只填单个 profile，或“预设组 + 额外 profile”（例如 minimal,redis）。
+  #   minimal = test,dataload,aix,rmdb
+  #   cache   = test,dataload,aix,rmdb,redis,ignite
+  #   mq      = test,dataload,aix,rmdb,kafka,rabbitmq
+  #   sba     = Spring Boot Admin 客户端（单独启用，如 minimal,sba）
+  #   full    = test,dataload,aix,rmdb,redis,ignite,es,kafka,rabbitmq,sba
+  # 不设置 Active profiles 时走 default 的 full，保持原来全量加载的行为。
   profiles:
-    include:
-      - test
-      - dataload  # dataload
-      - redis     # redis
-      - aix       # aix主工程
-      - rmdb      # 关系型数据库
-      - ignite    # ignite
-      - es        # elasticsearch
-      - rabbitmq  # rabbitmq
-      - kafka     # kafka
+    default: full
+    group:
+      minimal: test,dataload,aix,rmdb
+      cache: test,dataload,aix,rmdb,redis,ignite
+      mq: test,dataload,aix,rmdb,kafka,rabbitmq
+      full: test,dataload,aix,rmdb,redis,ignite,es,kafka,rabbitmq,sba
+
+# 缓存配置：基础配置里 Redis 默认关闭，避免没启 Redis 时启动就去连；
+# 激活 redis profile 后由 application-redis.yml 覆盖为 true。
+cacheType:
+  useRedis: false
+  asyncDb: true

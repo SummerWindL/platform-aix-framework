@@ -1,10 +1,10 @@
 package com.platform.aix.common.datacommon.db.service.pikai.impl;
 
 import cn.hutool.core.util.ObjectUtil;
-import com.algolia.api.SearchClient;
-import com.algolia.model.search.Hit;
-import com.algolia.model.search.SearchResponse;
-import com.algolia.model.search.UpdatedAtResponse;
+//import com.algolia.api.SearchClient;
+//import com.algolia.model.search.Hit;
+//import com.algolia.model.search.SearchResponse;
+//import com.algolia.model.search.UpdatedAtResponse;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -97,7 +97,7 @@ public class PikaiTimelineContentServiceImpl extends AsyncServiceImpl<Integer, P
         log.info("====数据初始化Algolia开始====");
         // 将内容放到Algolia中
         // Connect and authenticate with your Algolia app
-        SearchClient client = new SearchClient("E9C63HCURS", "5d47ca31cd4b1c7365e661c1b97c552b");
+//        SearchClient client = new SearchClient("E9C63HCURS", "5d47ca31cd4b1c7365e661c1b97c552b");
         // 每次进来前先清除index，在保存
         // TODO 需要调整数据结构 参考 https://weijunext.com/article/nextjs-auth-postgres-prisma-login 网络请求
         /**
@@ -111,23 +111,23 @@ public class PikaiTimelineContentServiceImpl extends AsyncServiceImpl<Integer, P
          *                         "lvl6": null
          *                     }
          */
-        SearchResponse<Hit> indexResult = client.searchSingleIndex("content_index", Hit.class);
+//        SearchResponse<Hit> indexResult = client.searchSingleIndex("content_index", Hit.class);
 //        client.clearObjects("content_index");
-        if(CollectionUtils.isEmpty(indexResult.getHits())){
-            UpdatedAtResponse content_index = client.clearObjects("content_index");
-            log.info("====clear content_index successed：{}====",content_index);
+//        if(CollectionUtils.isEmpty(indexResult.getHits())){
+//            UpdatedAtResponse content_index = client.clearObjects("content_index");
+//            log.info("====clear content_index successed：{}====",content_index);
             // Save records in Algolia index
-            client.saveObjects("content_index", pikaiTimelineContents);
+//            client.saveObjects("content_index", pikaiTimelineContents);
             log.info("===={} 条数据初始化Algolia完成====",pikaiTimelineContents.size());
-        }else{
+//        }else{
             log.info("====已存在content_index无需创建====");
-        }
+//        }
 
-        try {
-            client.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+//        try {
+//            client.close();
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        }
 
         return pikaiTimelineContents;
     }

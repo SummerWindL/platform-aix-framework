@@ -1,6 +1,7 @@
 package com.platform.aix.tcm.controller;
 
 import com.platform.aix.controller.pikai.common.ApiResponse;
+import com.platform.aix.security.RequirePermission;
 import com.platform.aix.tcm.model.TcmCategoryDetail;
 import com.platform.aix.tcm.model.TcmCategoryNode;
 import com.platform.aix.tcm.model.TcmKnowledgeCard;
@@ -25,6 +26,7 @@ import java.util.Map;
  * 中医知识库与问诊模板接口（只读知识原表 + 统计）。
  */
 @RestController
+@RequirePermission("tcm:consult")
 @RequestMapping("/api/tcm/consultation")
 @RequiredArgsConstructor
 @Tag(name = "中医问诊-知识库", description = "中医知识分类、检索、详情、统计与四诊采集模板")

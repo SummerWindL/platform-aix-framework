@@ -4,6 +4,7 @@
 
   <resultMap id="consultationMap" type="com.platform.aix.tcm.model.TcmConsultation">
     <id column="id" property="id"/>
+    <result column="owner_id" property="ownerId"/>
     <result column="patient_name" property="patientName"/>
     <result column="gender" property="gender"/>
     <result column="age" property="age"/>
@@ -37,7 +38,7 @@
   </resultMap>
 
   <sql id="consultationColumns">
-    id, patient_name, gender, age, chief_complaint, present_illness,
+    id, owner_id, patient_name, gender, age, chief_complaint, present_illness,
     inspection, auscultation, inquiry, palpation, status,
     analysis_json::text AS analysis_json, recommendation_count,
     created_at, updated_at, analyzed_at, completed_at
@@ -52,21 +53,24 @@
   <insert id="insert" parameterType="com.platform.aix.tcm.model.TcmConsultation"
           useGeneratedKeys="true" keyProperty="id" keyColumn="id">
     INSERT INTO zysj.tcm_consult_session
-      (patient_name, gender, age, chief_complaint, present_illness,
+      (owner_id, patient_name, gender, age, chief_complaint, present_illness,
        inspection, auscultation, inquiry, palpation, status,
        analysis_json, recommendation_count, created_at, updated_at, analyzed_at)
     VALUES
-      (#{patientName}, #{gender}, #{age}, #{chiefComplaint}, #{presentIllness},
+      (#{ownerId}, #{patientName}, #{gender}, #{age}, #{chiefComplaint}, #{presentIllness},
        #{inspection}, #{auscultation}, #{inquiry}, #{palpation}, #{status},
        CAST(#{analysisJson} AS jsonb), #{recommendationCount},
        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
   </insert>
 
   <select id="selectPage" resultMap="listItemMap">
-    SELECT id, patient_name, gender, age, chief_complaint, status,
+    SELECT id, owner_id, patient_name, gender, age, chief_complaint, status,
            recommendation_count, created_at, updated_at, analyzed_at, completed_at
     FROM zysj.tcm_consult_session
     <where>
+      <if test="ownerId != null and ownerId != ''">
+        AND owner_id = #{ownerId}
+      </if>
       <if test="status != null and status != ''">
         AND status = #{status}
       </if>
@@ -83,6 +87,9 @@
     SELECT COUNT(*)
     FROM zysj.tcm_consult_session
     <where>
+      <if test="ownerId != null and ownerId != ''">
+        AND owner_id = #{ownerId}
+      </if>
       <if test="status != null and status != ''">
         AND status = #{status}
       </if>
@@ -110,7 +117,7 @@
         updated_at = CURRENT_TIMESTAMP,
         analyzed_at = CURRENT_TIMESTAMP,
         completed_at = NULL
-    WHERE id = #{id}
+    WHERE id = #{id} AND status = 'ANALYZED'
   </update>
 
   <update id="updateAnalysis">
@@ -119,7 +126,7 @@
         recommendation_count = #{recommendationCount},
         updated_at = CURRENT_TIMESTAMP,
         analyzed_at = CURRENT_TIMESTAMP
-    WHERE id = #{id}
+    WHERE id = #{id} AND status = 'ANALYZED'
   </update>
 
   <update id="markCompleted">

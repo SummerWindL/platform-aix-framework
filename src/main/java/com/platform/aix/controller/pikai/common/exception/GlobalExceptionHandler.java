@@ -5,11 +5,13 @@ import com.platform.aix.controller.pikai.common.enums.ResponseCode;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.messaging.handler.annotation.support.MethodArgumentNotValidException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 
 import javax.servlet.http.HttpServletRequest;
@@ -28,33 +30,27 @@ public class GlobalExceptionHandler {
      * 处理业务异常
      * @return
      */
-    @ExceptionHandler({BusinessException.class, HttpMessageNotReadableException.class})
-    public ApiResponse<?> handleExceptions(Exception ex, WebRequest request, HttpServletRequest httpRequest) {
-        String requestBody = (String) httpRequest.getAttribute("requestBody");
-        String requestURI = httpRequest.getRequestURI();
-        String method = httpRequest.getMethod();
-        String queryString = (String) httpRequest.getAttribute("requestQueryString");
+    @ExceptionHandler(BusinessException.class)
+    public ApiResponse<?> handleBusinessException(BusinessException ex, HttpServletRequest httpRequest) {
+        log.warn("业务异常 - URI: {} | code: {} | {}", httpRequest.getRequestURI(), ex.getRcode(), ex.getMessage());
+        return ApiResponse.error(ex.getRcode(), ex.getMessage());
+    }
 
-        // 如果属性中没有，则尝试直接从请求中获取
-        if (queryString == null) {
-            queryString = httpRequest.getQueryString();
-        }
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ApiResponse<?> handleUnreadable(HttpServletRequest httpRequest, HttpMessageNotReadableException ex) {
+        log.warn("请求体无法解析 - URI: {}", httpRequest.getRequestURI());
+        return ApiResponse.fail(ResponseCode.BAD_REQUEST, "请求体格式错误");
+    }
 
-        // 记录错误日志
-        log.error("API异常 - URI: {} | 方法: {} | 查询参数: {} | 请求体: {}",
-                requestURI,
-                method,
-                queryString != null ? queryString : "",
-                requestBody != null ? requestBody : "",
-                ex
-        );
-        // 解析业务错误码和消息
-        if (ex instanceof BusinessException) {
-            BusinessException bex = (BusinessException) ex;
-            return ApiResponse.error(bex.getRcode(), bex.getMessage());
-        }
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
+    public ApiResponse<?> handleBadParameter(HttpServletRequest httpRequest, Exception ex) {
+        log.warn("请求参数错误 - URI: {} | {}", httpRequest.getRequestURI(), ex.getClass().getSimpleName());
+        return ApiResponse.fail(ResponseCode.BAD_REQUEST, "请求参数格式错误");
+    }
 
-        // 默认系统错误
+    @ExceptionHandler(Exception.class)
+    public ApiResponse<?> handleUnexpected(HttpServletRequest httpRequest, Exception ex) {
+        log.error("未处理异常 - URI: {}", httpRequest.getRequestURI(), ex);
         return ApiResponse.error(500, "系统繁忙");
     }
 

@@ -18,11 +18,13 @@ public interface TcmConsultationMapper {
 
     List<TcmConsultationListItem> selectPage(@Param("status") String status,
                                              @Param("keywordPattern") String keywordPattern,
+                                             @Param("ownerId") String ownerId,
                                              @Param("limit") int limit,
                                              @Param("offset") int offset);
 
     long countPage(@Param("status") String status,
-                   @Param("keywordPattern") String keywordPattern);
+                   @Param("keywordPattern") String keywordPattern,
+                   @Param("ownerId") String ownerId);
 
     int updateIntakeAndAnalysis(TcmConsultation consultation);
 

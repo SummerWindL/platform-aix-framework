@@ -177,7 +177,7 @@ public class HandlerRequestRunnable implements Runnable {
                     jsonObject.put("factoryid", factoryid);
                     params = jsonObject.toJSONString();
                 }*/
-                log.info("\n获取到请求：{} ,\n客户端IP：{}，\n请求参数：{}",uri,servlet.getRemoteAddr(),params);
+                log.info("获取到请求：{} ,客户端IP：{}，请求参数长度：{}", uri, servlet.getRemoteAddr(), params == null ? 0 : params.length());
                 // 5.把http请求params参数转换成对应的Request Bean
                 BaseRequest request = mapper.readValue(params, handler.getRequestClass());
                 // 请求参数params不能为空
@@ -245,8 +245,7 @@ public class HandlerRequestRunnable implements Runnable {
 //				}
 
                 if (apisPorperties.isLogResp()) {
-                    String logres = resp.length() < 1024 * 1024 ? resp : resp.substring(0, 1024 * 1024);
-                    log.info("uri=" + uri + " resp=" + logres + " ts=" + ts + " sign=" + sign + " auth=" + auth + " params=" + params + " costime=" + (System.currentTimeMillis() - start) + "ms");
+                    log.info("请求完成 uri={} 耗时={}ms 响应长度={}", uri, System.currentTimeMillis() - start, resp == null ? 0 : resp.length());
                 }
                 // 响应结果返回给通过continuation Attribute返回给httphandler
                 continuation.setAttribute("ret", resp);

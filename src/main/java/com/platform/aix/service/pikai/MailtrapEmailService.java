@@ -111,7 +111,7 @@ public class MailtrapEmailService {
             );
             log.info("Response: {}" , response.getBody());
             // 检查请求是否成功
-            log.info("邮件发送成功 to {} ，code {}",email,code);
+            log.info("邮件发送成功 to {}", email);
             return response.getStatusCode().is2xxSuccessful();
         } catch (HttpClientErrorException e) {
             // 明确捕获 401 错误

@@ -1,7 +1,10 @@
 import clsx from 'clsx';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useLayoutEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+
+import { useAuth } from '../../auth/AuthProvider';
+import { roleLabel } from '../../lib/roles';
 
 const NAV_ITEMS = [
   { to: '/', label: '首页', end: true },
@@ -9,6 +12,7 @@ const NAV_ITEMS = [
   { to: '/consultations', label: '问诊档案' },
   { to: '/knowledge', label: '知识库' },
   { to: '/guide', label: '指南' },
+  { to: '/account/password', label: '修改密码' },
 ];
 
 function ScrollToTop() {
@@ -28,6 +32,12 @@ function ScrollToTop() {
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { session, signOut } = useAuth();
+  const navigate = useNavigate();
+  const navItems =
+    session?.role === 'ADMIN'
+      ? [...NAV_ITEMS, { to: '/admin', label: '角色管理' }]
+      : NAV_ITEMS;
 
   return (
     <div className="app-shell">
@@ -54,7 +64,7 @@ export function AppShell() {
             aria-label="主导航"
             onClick={() => setMenuOpen(false)}
           >
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -71,6 +81,20 @@ export function AppShell() {
           </nav>
 
           <div className="site-header__actions">
+            <span className="account-chip" aria-label="当前登录账号">
+              <strong>{session?.userName || session?.email}</strong>
+              <small>{roleLabel(session?.role)}</small>
+            </span>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm site-header__logout"
+              onClick={() => {
+                signOut();
+                navigate('/login', { replace: true });
+              }}
+            >
+              退出
+            </button>
             <Link to="/consult" className="btn btn--primary btn--sm site-header__cta">
               开始问诊
               <ArrowUpRight size={15} aria-hidden="true" />

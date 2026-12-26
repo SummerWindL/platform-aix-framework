@@ -40,7 +40,7 @@
       AND y.typeid = #{categoryId}
     </if>
     <if test="keywordRegex != null and keywordRegex != ''">
-      AND CONCAT_WS(' ', y.mingcheng, y.pinyin, y.gongnengzz, y.yongfayl, y.chufang) ~* #{keywordRegex}
+      AND (COALESCE(y.mingcheng, '') || ' ' || COALESCE(y.pinyin, '') || ' ' || COALESCE(y.gongnengzz, '') || ' ' || COALESCE(y.yongfayl, '') || ' ' || COALESCE(y.chufang, '')) ~* #{keywordRegex}
     </if>
   </sql>
 
@@ -75,8 +75,7 @@
       AND y.typeid = #{categoryId}
     </if>
     <if test="keywordRegex != null and keywordRegex != ''">
-      AND CONCAT_WS(' ', y.mingcheng, y.pinyin, y.xingwei, y.guijing, y.gongnengzz,
-                    y.yongfayl, y.zhuyi, y.yaolizy, y.chufang) ~* #{keywordRegex}
+      AND (COALESCE(y.mingcheng, '') || ' ' || COALESCE(y.pinyin, '') || ' ' || COALESCE(y.xingwei, '') || ' ' || COALESCE(y.guijing, '') || ' ' || COALESCE(y.gongnengzz, '') || ' ' || COALESCE(y.yongfayl, '') || ' ' || COALESCE(y.zhuyi, '') || ' ' || COALESCE(y.yaolizy, '') || ' ' || COALESCE(y.chufang, '')) ~* #{keywordRegex}
     </if>
   </sql>
 
@@ -112,7 +111,7 @@
         AND l.typeid = #{categoryId}
       </if>
       <if test="keywordRegex != null and keywordRegex != ''">
-        AND CONCAT_WS(' ', l.biaoti, l.neirong) ~* #{keywordRegex}
+        AND (COALESCE(l.biaoti, '') || ' ' || COALESCE(l.neirong, '')) ~* #{keywordRegex}
       </if>
     </where>
   </sql>
@@ -148,7 +147,7 @@
         AND z.typeid = #{categoryId}
       </if>
       <if test="keywordRegex != null and keywordRegex != ''">
-        AND CONCAT_WS(' ', z.biaoti, z.keyword, z.zhailu, z.neirong) ~* #{keywordRegex}
+        AND (COALESCE(z.biaoti, '') || ' ' || COALESCE(z.keyword, '') || ' ' || COALESCE(z.zhailu, '') || ' ' || COALESCE(z.neirong, '')) ~* #{keywordRegex}
       </if>
     </where>
   </sql>

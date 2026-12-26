@@ -1,5 +1,6 @@
 package com.platform.aix.common.datacommon.db.domain;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.platform.aix.common.datacommon.db.KeyMethodInterface;
 import com.platform.aix.service.pikai.PikaiUserInterface;
 import com.platform.core.base.BaseEntity;
@@ -14,8 +15,13 @@ public class PikaiUser extends BaseEntity implements Serializable, PikaiUserInte
 
     private String userName;
 
+    /** 来自 aix.t_pikai_user_role（非持久列），仅供响应/JWT 携带，不能从请求体写入。 */
+    private String role;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String salt;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     private String encrypType;
@@ -50,6 +56,14 @@ public class PikaiUser extends BaseEntity implements Serializable, PikaiUserInte
 
     public void setUserName(String userName) {
         this.userName = userName == null ? null : userName.trim();
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public String getSalt() {

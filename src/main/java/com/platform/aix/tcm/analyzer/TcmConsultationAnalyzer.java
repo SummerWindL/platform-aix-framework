@@ -16,6 +16,8 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 基于 zysj 知识库的规则匹配器。
@@ -38,12 +40,24 @@ public class TcmConsultationAnalyzer {
             "本结果仅基于岐黄知识库的症状词命中做规则检索，供中医知识学习参考，不构成诊断、处方或用药建议；"
                     + "请在执业医师指导下辨证使用，急危重症请立即就医。";
 
+    private static final long ANALYSIS_CACHE_TTL_MS = 5 * 60_000L;
+    private static final int ANALYSIS_CACHE_MAX = 128;
+
     private final TcmKnowledgeMapper knowledgeMapper;
     private final TcmSymptomExtractor symptomExtractor;
+    // 相同规范症状词组合在短时间内复用规则匹配结果；缓存的是只读快照（service 只做 JSON 序列化）。
+    private final Map<String, CachedAnalysis> analysisCache = new ConcurrentHashMap<String, CachedAnalysis>();
 
     public TcmConsultationAnalysis analyze(TcmConsultation consultation) {
         String text = buildText(consultation);
         List<String> terms = symptomExtractor.extract(text);
+        String cacheKey = terms.isEmpty() ? null : String.join("\u0001", terms);
+        if (cacheKey != null) {
+            CachedAnalysis cached = analysisCache.get(cacheKey);
+            if (cached != null && System.currentTimeMillis() - cached.createdAt < ANALYSIS_CACHE_TTL_MS) {
+                return cached.analysis;
+            }
+        }
         List<String> urgentSigns = symptomExtractor.findUrgentSigns(terms);
         List<TcmRecommendation> recommendations = new ArrayList<TcmRecommendation>();
 
@@ -64,7 +78,7 @@ public class TcmConsultationAnalyzer {
                     + "。请不要等待本站匹配结果，立即拨打 120 或前往急诊；本工具不能用于急诊分诊。";
         }
 
-        return TcmConsultationAnalysis.builder()
+        TcmConsultationAnalysis result = TcmConsultationAnalysis.builder()
                 .algorithmVersion(ALGORITHM_VERSION)
                 .matchedTerms(terms)
                 .urgentSigns(urgentSigns)
@@ -72,6 +86,22 @@ public class TcmConsultationAnalyzer {
                 .recommendations(recommendations)
                 .disclaimer(DISCLAIMER)
                 .build();
+        if (cacheKey != null) {
+            if (analysisCache.size() >= ANALYSIS_CACHE_MAX) {
+                analysisCache.clear();
+            }
+            analysisCache.put(cacheKey, new CachedAnalysis(result));
+        }
+        return result;
+    }
+
+    private static final class CachedAnalysis {
+        private final TcmConsultationAnalysis analysis;
+        private final long createdAt = System.currentTimeMillis();
+
+        private CachedAnalysis(TcmConsultationAnalysis analysis) {
+            this.analysis = analysis;
+        }
     }
 
     private List<TcmKnowledgeCard> search(TcmKnowledgeSource source, String regex) {

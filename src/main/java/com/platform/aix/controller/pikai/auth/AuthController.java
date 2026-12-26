@@ -23,6 +23,8 @@ import com.platform.aix.service.pikai.gateway.dto.WeixinTokenResponseDTO;
 import com.platform.aix.service.pikai.weixin.ILoginService;
 import com.platform.aix.service.pikai.weixin.IWeixinApiService;
 import com.platform.aix.service.pikai.weixin.IWeixinMPService;
+import com.platform.aix.security.PikaiRole;
+import com.platform.aix.security.PikaiRoleService;
 import com.platform.common.util.DateUtil;
 import com.platform.common.util.UUIDUtils;
 import com.platform.core.util.StringUtil;
@@ -68,6 +70,8 @@ public class AuthController{
     private PasswordEncoder passwordEncoder;
     @Autowired
     private PikaiUserService pikaiUserService;
+    @Autowired
+    private PikaiRoleService pikaiRoleService;
     @Autowired
     private PikaiEmailVerificationService pikaiEmailVerificationService;
     @Autowired
@@ -143,7 +147,7 @@ public class AuthController{
     public ApiResponse<Map<String,String>> checkLogin(@RequestBody String ticket) {
         try {
             String openidToken = loginService.checkLogin(ticket);
-            log.info("扫描检测登录结果 ticket:{} openidToken:{}", ticket, openidToken);
+            log.info("扫描检测登录结果 success={}", StringUtils.isNotBlank(openidToken));
             if (StringUtils.isNotBlank(openidToken)) {
                 // 返回token到前端
                 return ApiResponse.<Map<String,String>>builder()
@@ -241,12 +245,15 @@ public class AuthController{
 
         // 5. 返回成功响应和用户ID
         // 调整返回格式，确保包含 Next-Auth 所需信息
+        PikaiRole role = pikaiRoleService.roleOf(user.getUserId());
+        user.setRole(role.name());
         String token = SecurityUtil.generateJwtToken(user);
         AuthResponse response = new AuthResponse();
         response.setUserId(user.getUserId());
         response.setToken(token);                       // JWT token
         response.setEmail(user.getAccountId());         // 用户邮箱
         response.setUserName(user.getUserName());           // 用户名
+        response.setRole(role.name());
         response.setExpireTime(System.currentTimeMillis() + Constants.TOKEN_EXPIRE_TIME);
 
         log.info("用户 {} 登录成功！",loginRequest.getEmail());
@@ -313,8 +320,10 @@ public class AuthController{
         PikaiUser userInfo = new PikaiUser();
         userInfo.setId(claims.getSubject());
         userInfo.setAccountId((String) claims.get("accountId"));
-        userInfo.setUserId((String) claims.get("userId"));
+        userInfo.setUserId(claims.getSubject());
         userInfo.setUserName((String) claims.get("userName"));
+        PikaiRole role = PikaiRole.parse(claims.get("role", String.class));
+        userInfo.setRole((role == null ? PikaiRole.USER : role).name());
 
         return ApiResponse.success(userInfo);
     }
@@ -351,12 +360,14 @@ public class AuthController{
         }
 
         String userId = claims.getSubject();
-        PikaiUser user = pikaiUserService.findByAccountId(userId);
+        PikaiUser user = pikaiUserService.selectOne(userId);
 
         if (user == null || !"0".equals(user.getAccountStatus())) {
             throw new BusinessException(ResponseCode.UNAUTHORIZED.getCode(), "用户不存在或已禁用");
         }
 
+        PikaiRole role = pikaiRoleService.roleOf(user.getUserId());
+        user.setRole(role.name());
         // 生成新token
         String newToken = SecurityUtil.generateJwtToken(user);
 
@@ -366,6 +377,7 @@ public class AuthController{
         response.setToken(newToken);
         response.setEmail(user.getAccountId());
         response.setUserName(user.getUserName());
+        response.setRole(role.name());
         response.setExpireTime(System.currentTimeMillis() + Constants.TOKEN_EXPIRE_TIME);
 
         return ApiResponse.success(response);

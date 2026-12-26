@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -48,7 +49,8 @@ import java.util.zip.ZipOutputStream;
 @RequestMapping("/api/wod2Pdf")
 @Access()
 @CrossOrigin()
-@Tag(name = "Word 转 PDF", description = "Word 转 PDF 及文件下载接口")
+@ConditionalOnProperty(name = "legacy.file-access.enabled", havingValue = "true")
+@Tag(name = "Word 转 PDF", description = "Word 转 PDF 及文件下载接口（默认关闭）")
 public class Word2PdfController {
 
     private static Logger log = LoggerFactory.getLogger(Word2PdfController.class);

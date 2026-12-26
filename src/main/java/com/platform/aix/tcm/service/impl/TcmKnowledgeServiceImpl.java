@@ -422,8 +422,10 @@ public class TcmKnowledgeServiceImpl implements TcmKnowledgeService {
         }
         // 站点把同名多来源条目合并在同一页（如“一字散”的三个出处版本）。
         // 这里在单个 source 内按标题精确复核，返回同名的其他记录，给详情页“同名条目”对照。
+        // search 的 keyword 上限 100，超长标题不能直接当 keyword，否则整个 /same-name 返回 400。
+        String searchTitle = title.length() > MAX_KEYWORD_LENGTH ? title.substring(0, MAX_KEYWORD_LENGTH) : title;
         int pageSize = Math.min(DEFAULT_MAX_PAGE_SIZE, Math.max(limit * 3, 10));
-        TcmKnowledgeSearchResult page = search(sourceCode, title, null, 1, pageSize);
+        TcmKnowledgeSearchResult page = search(sourceCode, searchTitle, null, 1, pageSize);
         List<TcmKnowledgeCard> result = new ArrayList<TcmKnowledgeCard>();
         for (TcmKnowledgeCard card : page.getItems()) {
             if (card.getId() != null && card.getId().equals(id)) {

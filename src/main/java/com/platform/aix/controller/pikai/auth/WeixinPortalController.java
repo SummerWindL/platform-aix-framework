@@ -117,7 +117,7 @@ public class WeixinPortalController {
                     openidToken.put("token",refreshToken);
                 }
                 openidToken.put(message.getTicket(), openid);
-                log.info("写入内存数据---> {}", JSON.toJSONString(openidToken));
+                log.info("微信扫码登录状态已更新");
                 return buildMessageTextEntity(openid, "登录成功");
             }
 

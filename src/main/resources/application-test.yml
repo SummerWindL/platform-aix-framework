@@ -1,6 +1,13 @@
-# tomcat 访问端口
+# 默认只监听本机；对外服务须在安全门禁完成后再显式设置 SERVER_ADDRESS=0.0.0.0
 server:
   port: 8071
+  address: ${SERVER_ADDRESS:127.0.0.1}
+# 遗留任意路径文件预览/下载接口默认关闭；它们可读任意路径，不要在未做白名单前打开
+legacy:
+  file-access:
+    enabled: ${LEGACY_FILE_ACCESS_ENABLED:false}
+  api:
+    enabled: ${LEGACY_API_ENABLED:false}
 # mapper.xml文件位置
 mybatis:
   mapper-locations: classpath:mapper/*Mapper.xml
@@ -72,7 +79,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: '*'
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+  health:
+    redis:
+      enabled: ${REDIS_HEALTH_ENABLED:false}
 
 ---
 server:

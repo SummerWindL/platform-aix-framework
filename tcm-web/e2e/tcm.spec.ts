@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test';
 
 const createdIds: number[] = [];
+const TCM_E2E_EMAIL = process.env.TCM_E2E_EMAIL ?? 'tcm-e2e@example.test';
+const TCM_E2E_PASSWORD = process.env.TCM_E2E_PASSWORD ?? 'TcmE2E#2026!';
+
+test.beforeEach(async ({ page, request }) => {
+  const loginResponse = await request.post('/api/tcm/auth/login', {
+    data: { email: TCM_E2E_EMAIL, password: TCM_E2E_PASSWORD },
+  });
+  expect(loginResponse.ok()).toBeTruthy();
+  const loginBody = await loginResponse.json();
+  expect(loginBody.code).toBe(200);
+  await page.addInitScript((session) => {
+    window.localStorage.setItem('qihuang-tcm-session-v1', JSON.stringify(session));
+  }, loginBody.data);
+});
 
 test.afterEach(async ({ request }) => {
   while (createdIds.length > 0) {
@@ -68,6 +82,7 @@ test('问诊闭环：首页 → 问诊台 → 结果 → 补四诊 → 归档 �
   await page.getByRole('button', { name: '补充四诊' }).first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+  await page.screenshot({ path: 'documentation/screenshots/intake-sheet-desktop.png', fullPage: false });
   await dialog.locator('#inquiry').fill('失眠多梦，心悸，乏力，食欲不振，大便稀，夜间易醒');
   const intakePromise = page.waitForResponse(
     (response) =>

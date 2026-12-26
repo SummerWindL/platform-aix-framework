@@ -15,11 +15,27 @@
 cd platform-aix-framework/tcm-web
 npm ci
 npm run dev
-# http://127.0.0.1:5173
+# http://127.0.0.1:5173  → 未登录会跳到 /login
 ~~~
 
+### TCM 账号与登录
+
+TCM 有独立账号表 `zysj.tcm_user`（不是 Pikai 的 `t_pikai_user`）。先应用迁移：
+`db_design/db_create/20261226_tcm_user_and_ownership.sql`，再在后端启动前设置首个管理员（只有表里没有用户时才会创建）：
+
+```bash
+export TCM_BOOTSTRAP_ADMIN_EMAIL='admin@example.com'
+export TCM_BOOTSTRAP_ADMIN_PASSWORD='换成强密码'
+```
+
+启动后访问 /login，用该邮箱和密码登录；也可在 /register 自助注册普通用户。普通用户只读自己的问诊档案；临床医师（CLINICIAN）/质控审阅（REVIEWER）可只读查看全部；管理员在「角色管理」页（/admin）修改角色、启停账号、重置密码，并可在档案页勾选「查看全部用户的问诊」（API `all=true`）。
+TCM JWT 带 `aud=tcm`、`role` 和 `tv`（token_version）claim，与 Pikai 的 `aud=pikai` token 不互通；改角色、停用、改密、重置密码、退出都会立即使旧 token 401。自己的密码在 /account/password 修改。
+
+> 旧的安全闸仍在：`/api/tcm/**` 也接受 `X-TCM-API-Key`（服务自动化/兼容，按管理员处理）。
+> dev 的 Vite proxy 会从 `TCM_API_KEY` 注入该 header；普通浏览器登录不需要它。生产优先走 TCM 登录 JWT，不要再把 API key 暴露到浏览器 bundle。
+
 - 默认 proxy 目标 <code>http://127.0.0.1:8071</code>；如果后端在别的端口：
-  <code>TCM_API_PROXY_TARGET=http://127.0.0.1:18071 npm run dev</code>
+  <code>TCM_API_PROXY_TARGET=http://127.0.0.1:18071 TCM_API_KEY=… npm run dev</code>
 - 生产构建：<code>npm run build</code> → <code>dist/</code>；<code>npm run preview</code> 预览。
 - 前后端同源部署时直接用相对 /api；不同域名时设 <code>VITE_API_BASE_URL</code> 并把前端域加入后端 CorsConfig（或走同源反向代理）。
 - 本机 npm 缓存权限异常时用 <code>NPM_CONFIG_CACHE=/tmp/tcm-npm-cache npm ci</code>。
@@ -39,18 +55,23 @@ npm run dev
 | <code>npm run typecheck</code> | tsc --noEmit |
 | <code>npm run lint</code> | ESLint 9 flat config，0 warning |
 | <code>npm test</code> | Vitest 2 文件 / 9 测试 |
-| <code>npm run test:e2e</code> | Playwright 3 journeys（需要后端和 Chrome） |
+| <code>npm run test:e2e</code> | Playwright 4 journeys（需要后端、Chrome 和 TCM_E2E_EMAIL/PASSWORD） |
 
 E2E 示例：
 
 ~~~bash
+TCM_E2E_EMAIL=tcm-e2e@example.test TCM_E2E_PASSWORD='TcmE2E#2026!' \
 TCM_API_PROXY_TARGET=http://127.0.0.1:18071 npx playwright test
+# 后端启动时需设 TCM_BOOTSTRAP_ADMIN_EMAIL/PASSWORD（空表时创建管理员）；TCM_API_KEY 仍用于 afterEach cleanup 回退
 ~~~
 
 ## 页面与路由
 
 | 路由 | 页面 | 做什么 |
 |---|---|---|
+| /login | LoginPage | TCM 独立账号登录（JWT） |
+| /register | RegisterPage | 自助注册普通 TCM 账号并自动登录 |
+| /account/password | ChangePasswordPage | 修改自己的密码并撤销旧 token |
 | / | HomePage | 一句箴言、四诊圆盘、实时 stats、三步流程、四类 source |
 | /consult | ConsultPage | 主诉 + 基本信息 + 望闻问切；localStorage 草稿 |
 | /consultations | ConsultationsPage | URL 状态驱动的搜索/筛选/分页档案 |

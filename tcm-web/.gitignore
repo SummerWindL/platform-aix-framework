@@ -4,6 +4,8 @@ dist
 coverage
 playwright-report
 test-results
+.env
 .env.local
+!package-lock.json
 .DS_Store
 *.tsbuildinfo

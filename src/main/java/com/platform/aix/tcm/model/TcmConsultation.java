@@ -11,6 +11,7 @@ import java.util.Date;
 @Data
 public class TcmConsultation {
     private Long id;
+    private String ownerId;
     private String patientName;
     private String gender;
     private Integer age;

@@ -13,11 +13,13 @@ import com.platform.aix.tcm.model.TcmConsultationPage;
 import com.platform.aix.tcm.model.TcmConsultationRequest;
 import com.platform.aix.tcm.model.enums.TcmConsultationStatus;
 import com.platform.aix.tcm.service.TcmConsultationService;
+import com.platform.aix.tcm.security.TcmAccessContext;
 import com.platform.aix.tcm.support.TcmTextUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
@@ -37,11 +39,13 @@ public class TcmConsultationServiceImpl implements TcmConsultationService {
     private final TcmConsultationAnalyzer analyzer;
 
     @Override
-    public TcmConsultationDetail create(TcmConsultationRequest request) {
+    @Transactional
+    public TcmConsultationDetail create(TcmConsultationRequest request, TcmAccessContext access) {
         if (request == null) {
             throw new BusinessException(400, "请求体不能为空");
         }
         TcmConsultation consultation = new TcmConsultation();
+        consultation.setOwnerId(access.getUserId());
         applyRequest(consultation, request);
         validate(consultation);
         consultation.setStatus(TcmConsultationStatus.ANALYZED.name());
@@ -50,17 +54,17 @@ public class TcmConsultationServiceImpl implements TcmConsultationService {
         if (rows != 1 || consultation.getId() == null) {
             throw new BusinessException(500, "创建问诊记录失败");
         }
-        return getDetail(consultation.getId());
+        return getDetail(consultation.getId(), access);
     }
 
     @Override
-    public TcmConsultationDetail getDetail(Long id) {
-        TcmConsultation consultation = loadOrThrow(id);
+    public TcmConsultationDetail getDetail(Long id, TcmAccessContext access) {
+        TcmConsultation consultation = loadViewable(id, access);
         return toDetail(consultation);
     }
 
     @Override
-    public TcmConsultationPage list(String status, String keyword, int pageNum, int pageSize) {
+    public TcmConsultationPage list(String status, String keyword, int pageNum, int pageSize, boolean all, TcmAccessContext access) {
         TcmConsultationStatus statusEnum = null;
         try {
             statusEnum = TcmConsultationStatus.fromCode(status);
@@ -83,9 +87,10 @@ public class TcmConsultationServiceImpl implements TcmConsultationService {
         if (offsetLong > Integer.MAX_VALUE) {
             throw new BusinessException(400, "分页偏移过大");
         }
-        long total = consultationMapper.countPage(statusValue, keywordPattern);
+        String ownerFilter = access.canViewAll() && all ? null : access.getUserId();
+        long total = consultationMapper.countPage(statusValue, keywordPattern, ownerFilter);
         List<TcmConsultationListItem> items = total > 0
-                ? consultationMapper.selectPage(statusValue, keywordPattern, pageSize, (int) offsetLong)
+                ? consultationMapper.selectPage(statusValue, keywordPattern, ownerFilter, pageSize, (int) offsetLong)
                 : Collections.<TcmConsultationListItem>emptyList();
         return TcmConsultationPage.builder()
                 .pageNum(pageNum)
@@ -96,44 +101,51 @@ public class TcmConsultationServiceImpl implements TcmConsultationService {
     }
 
     @Override
-    public TcmConsultationDetail updateIntake(Long id, TcmConsultationRequest request) {
+    @Transactional
+    public TcmConsultationDetail updateIntake(Long id, TcmConsultationRequest request, TcmAccessContext access) {
         if (request == null) {
             throw new BusinessException(400, "请求体不能为空");
         }
-        TcmConsultation consultation = loadOrThrow(id);
+        TcmConsultation consultation = loadMutable(id, access);
         ensureNotCompleted(consultation);
         applyRequest(consultation, request);
         validate(consultation);
         applyAnalysis(consultation);
         int rows = consultationMapper.updateIntakeAndAnalysis(consultation);
         if (rows == 0) {
-            throw new BusinessException(404, "问诊会话不存在：" + id);
+            throw new BusinessException(409, "问诊已完成或状态已变化，请刷新后重试");
         }
-        return getDetail(id);
+        return getDetail(id, access);
     }
 
     @Override
-    public TcmConsultationDetail reanalyze(Long id) {
-        TcmConsultation consultation = loadOrThrow(id);
+    @Transactional
+    public TcmConsultationDetail reanalyze(Long id, TcmAccessContext access) {
+        TcmConsultation consultation = loadMutable(id, access);
         ensureNotCompleted(consultation);
         applyAnalysis(consultation);
-        consultationMapper.updateAnalysis(id, consultation.getAnalysisJson(),
+        int rows = consultationMapper.updateAnalysis(id, consultation.getAnalysisJson(),
                 consultation.getRecommendationCount() == null ? 0 : consultation.getRecommendationCount());
-        return getDetail(id);
+        if (rows == 0) {
+            throw new BusinessException(409, "问诊已完成或状态已变化，请刷新后重试");
+        }
+        return getDetail(id, access);
     }
 
     @Override
-    public TcmConsultationDetail complete(Long id) {
-        TcmConsultation consultation = loadOrThrow(id);
+    @Transactional
+    public TcmConsultationDetail complete(Long id, TcmAccessContext access) {
+        TcmConsultation consultation = loadMutable(id, access);
         if (!TcmConsultationStatus.COMPLETED.name().equals(consultation.getStatus())) {
             consultationMapper.markCompleted(id);
         }
-        return getDetail(id);
+        return getDetail(id, access);
     }
 
     @Override
-    public void delete(Long id) {
-        loadOrThrow(id);
+    @Transactional
+    public void delete(Long id, TcmAccessContext access) {
+        loadMutable(id, access);
         int rows = consultationMapper.deleteById(id);
         if (rows == 0) {
             throw new BusinessException(404, "问诊会话不存在：" + id);
@@ -146,6 +158,22 @@ public class TcmConsultationServiceImpl implements TcmConsultationService {
         }
         TcmConsultation consultation = consultationMapper.selectById(id);
         if (consultation == null) {
+            throw new BusinessException(404, "问诊会话不存在：" + id);
+        }
+        return consultation;
+    }
+
+    private TcmConsultation loadViewable(Long id, TcmAccessContext access) {
+        TcmConsultation consultation = loadOrThrow(id);
+        if (!access.canView(consultation.getOwnerId())) {
+            throw new BusinessException(404, "问诊会话不存在：" + id);
+        }
+        return consultation;
+    }
+
+    private TcmConsultation loadMutable(Long id, TcmAccessContext access) {
+        TcmConsultation consultation = loadOrThrow(id);
+        if (!access.canMutate(consultation.getOwnerId())) {
             throw new BusinessException(404, "问诊会话不存在：" + id);
         }
         return consultation;

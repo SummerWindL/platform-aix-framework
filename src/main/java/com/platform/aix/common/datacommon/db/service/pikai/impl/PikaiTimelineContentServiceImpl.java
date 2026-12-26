@@ -14,6 +14,7 @@ import com.platform.aix.common.datacommon.db.dao.PikaiTimelineContentMapper;
 import com.platform.aix.common.datacommon.db.domain.PikaiTimelineContent;
 import com.platform.aix.common.datacommon.db.domain.PikaiTimelineContentExample;
 import com.platform.aix.common.datacommon.db.service.pikai.PikaiTimelineContentService;
+import com.platform.aix.controller.pikai.common.exception.BusinessException;
 import com.platform.aix.controller.pikai.common.request.PikaiTimelineContentReq;
 import com.platform.common.util.BeanUtil;
 import com.platform.common.util.DateUtil;
@@ -91,8 +92,12 @@ public class PikaiTimelineContentServiceImpl extends AsyncServiceImpl<Integer, P
 
     @Override
     public List<PikaiTimelineContent> queryAllContent(PikaiTimelineContentReq contentReq) {
+        if (contentReq == null || contentReq.getUserId() == null || contentReq.getUserId().trim().isEmpty()) {
+            throw new BusinessException(400, "userId 不能为空");
+        }
         PikaiTimelineContentExample pikaiTimelineContentExample = new PikaiTimelineContentExample();
-        BeanUtil.copyPropertiesIgnoreNull(pikaiTimelineContentExample,contentReq);
+        // 只有 userId 字段属于查询条件；不能整体 copy 到 Example（字段不匹配会退化成全表查询）。
+        pikaiTimelineContentExample.createCriteria().andUserIdEqualTo(contentReq.getUserId());
         List<PikaiTimelineContent> pikaiTimelineContents = mapper.selectByExample(pikaiTimelineContentExample);
         log.info("====数据初始化Algolia开始====");
         // 将内容放到Algolia中
@@ -133,13 +138,13 @@ public class PikaiTimelineContentServiceImpl extends AsyncServiceImpl<Integer, P
     }
 
     @Override
-    public List<PikaiTimelineContent> queryContentByKeyword(String keyword) {
-        return mapper.selectContentByKeyword(keyword);
+    public List<PikaiTimelineContent> queryContentByKeyword(String keyword, String userId) {
+        return mapper.selectContentByKeyword(keyword, userId);
     }
 
     @Override
-    public List<Map<String, Object>> countUserContentNum() {
-        return mapper.countUserContentNum();
+    public List<Map<String, Object>> countUserContentNum(String userId) {
+        return mapper.countUserContentNum(userId);
     }
 
 //    public static void main(String[] args) throws Exception {

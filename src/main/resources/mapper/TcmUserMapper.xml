@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.platform.aix.tcm.mapper.TcmUserMapper">
+  <resultMap id="tcmUserMap" type="com.platform.aix.tcm.model.TcmUser">
+    <id column="user_id" property="userId"/>
+    <result column="email" property="email"/>
+    <result column="display_name" property="displayName"/>
+    <result column="password_hash" property="passwordHash"/>
+    <result column="role" property="role"/>
+    <result column="enabled" property="enabled"/>
+    <result column="token_version" property="tokenVersion"/>
+    <result column="created_at" property="createdAt"/>
+    <result column="updated_at" property="updatedAt"/>
+  </resultMap>
+  <sql id="columns">user_id, email, display_name, password_hash, role, enabled, token_version, created_at, updated_at</sql>
+  <select id="selectByEmail" resultMap="tcmUserMap">
+    SELECT <include refid="columns"/> FROM zysj.tcm_user WHERE lower(email) = lower(#{email}) LIMIT 1
+  </select>
+  <select id="selectById" resultMap="tcmUserMap">
+    SELECT <include refid="columns"/> FROM zysj.tcm_user WHERE user_id = #{userId}
+  </select>
+  <select id="selectAll" resultMap="tcmUserMap">
+    SELECT <include refid="columns"/> FROM zysj.tcm_user ORDER BY created_at, user_id
+  </select>
+  <select id="countAll" resultType="long">SELECT COUNT(*) FROM zysj.tcm_user</select>
+  <insert id="insert">
+    INSERT INTO zysj.tcm_user (user_id, email, display_name, password_hash, role, enabled, token_version, created_at, updated_at)
+    VALUES (#{userId}, #{email}, #{displayName}, #{passwordHash}, #{role}, #{enabled}, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+  </insert>
+  <update id="updateRole">
+    UPDATE zysj.tcm_user SET role = #{role}, token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = #{userId}
+  </update>
+  <update id="incrementTokenVersion">
+    UPDATE zysj.tcm_user SET token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = #{userId}
+  </update>
+  <update id="updatePasswordHash">
+    UPDATE zysj.tcm_user SET password_hash = #{passwordHash}, token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = #{userId}
+  </update>
+  <update id="updateEnabled">
+    UPDATE zysj.tcm_user SET enabled = #{enabled}, token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = #{userId}
+  </update>
+  <delete id="deleteById">
+    DELETE FROM zysj.tcm_user WHERE user_id = #{userId}
+  </delete>
+</mapper>

@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import com.platform.aix.common.datacommon.db.domain.Prescription;
 import com.platform.aix.common.datacommon.db.service.TCMService;
+import com.platform.aix.security.RequirePermission;
 import org.elasticsearch.common.collect.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -22,6 +23,7 @@ import java.util.List;
  * @Description 中医药方
  */
 @RestController
+@RequirePermission("tcm:consult")
 @RequestMapping("/api/tcm")
 @Tag(name = "中医药方", description = "中医药方管理接口")
 public class TCMController {
@@ -29,14 +31,10 @@ public class TCMController {
     @Autowired
     private TCMService tcmService;
 
-    @Operation(summary = "上传药方文件")
+    @Operation(summary = "上传药方文件（已停用，返回 501）")
     @PostMapping("/upload")
     public ResponseEntity<?> uploadFile(@RequestParam("file") MultipartFile file) {
-        String fileName = tcmService.storeFile(file);
-        return ResponseEntity.ok(Map.of(
-                "fileName", fileName,
-                "filePath", "/api/tcm/download/" + fileName
-        ));
+        return ResponseEntity.status(501).body(Map.of("code", 501, "message", "上传接口已停用：原实现为空，需补安全文件存储后再启用"));
     }
 
     @Operation(summary = "查询全部药方")
@@ -63,12 +61,9 @@ public class TCMController {
         tcmService.deletePrescriptions(ids);
     }
 
-    @Operation(summary = "下载药方文件")
+    @Operation(summary = "下载药方文件（已停用，返回 501）")
     @GetMapping("/download/{fileName:.+}")
     public ResponseEntity<Resource> downloadFile(@PathVariable String fileName) {
-        Resource resource = tcmService.loadFile(fileName);
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
-                .body(resource);
+        return ResponseEntity.status(501).build();
     }
 }

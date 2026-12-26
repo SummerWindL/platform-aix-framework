@@ -4,7 +4,7 @@ logging:
   level:
     root: INFO
     com:
-      platform: DEBUG
+      platform: INFO
     org:
       springframework:
         data:
@@ -17,7 +17,7 @@ logging:
         type:
           descriptor:
             sql:
-              BasicBinder: trace
+              BasicBinder: WARN
 
 spring:
   main:
@@ -50,8 +50,23 @@ cacheType:
   useRedis: false
   asyncDb: true
 
-# Knife4j 接口文档：http://localhost:{server.port}/doc.html
+# 第0阶段 TCM 紧急访问闸：本机 dev/E2E 由 Vite proxy 注入；生产由内网反向代理注入
+tcm:
+  api-key: ${TCM_API_KEY:}
+  write-limit-per-minute: ${TCM_WRITE_LIMIT_PER_MINUTE:20}
+  bootstrap:
+    admin-email: ${TCM_BOOTSTRAP_ADMIN_EMAIL:}
+    admin-password: ${TCM_BOOTSTRAP_ADMIN_PASSWORD:}
+
+# Knife4j 接口文档默认关闭；本地需要时显式设置 KNIFE4J_ENABLE=true（或 springdoc.api-docs.enabled）
 knife4j:
-  enable: true
+  enable: ${KNIFE4J_ENABLE:false}
   setting:
     language: zh_cn
+
+# springdoc 文档接口也默认关闭，需显式开启
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:false}

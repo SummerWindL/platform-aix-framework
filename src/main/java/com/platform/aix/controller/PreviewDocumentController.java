@@ -7,6 +7,7 @@ import com.artofsolving.jodconverter.DocumentConverter;
 import com.artofsolving.jodconverter.openoffice.connection.SocketOpenOfficeConnection;
 import com.artofsolving.jodconverter.openoffice.converter.StreamOpenOfficeDocumentConverter;
 import com.platform.aix.common.response.APIResponse;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,7 +34,8 @@ import com.artofsolving.jodconverter.openoffice.connection.OpenOfficeConnection;
  */
 @RestController
 @RequestMapping("/api")
-@Tag(name = "文档在线预览", description = "文档在线预览接口")
+@ConditionalOnProperty(name = "legacy.file-access.enabled", havingValue = "true")
+@Tag(name = "文档在线预览", description = "文档在线预览接口（默认关闭；legacy.file-access.enabled=true 才装配）")
 public class PreviewDocumentController {
 
     private static final Logger logger = LoggerFactory.getLogger(PreviewDocumentController.class);

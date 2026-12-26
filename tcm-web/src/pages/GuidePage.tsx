@@ -68,7 +68,7 @@ export default function GuidePage() {
           <div className="guide-value">
             <Compass size={22} aria-hidden="true" />
             <h2>它做的是找线索</h2>
-            <p>把输入中的症状词，拿去 {formatNumber(stats?.knowledgeTotal ?? 317582)} 条 岐黄知识里找相关条目，并把出处摊开。</p>
+            <p>把输入中的症状词，拿去 {formatNumber(stats?.knowledgeTotal)} 条岐黄知识里找相关条目，并把出处摊开。</p>
           </div>
           <div className="guide-value">
             <ListChecks size={22} aria-hidden="true" />

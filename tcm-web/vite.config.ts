@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
     process.env.TCM_API_PROXY_TARGET ||
     env.TCM_API_PROXY_TARGET ||
     'http://127.0.0.1:8071';
+  const tcmApiKey = process.env.TCM_API_KEY || env.TCM_API_KEY || '';
 
   const proxy = {
     '/api': {
@@ -17,6 +18,9 @@ export default defineConfig(({ mode }) => {
         proxyServer.on('proxyReq', (proxyReq: any) => {
           proxyReq.removeHeader('origin');
           proxyReq.removeHeader('referer');
+          if (tcmApiKey) {
+            proxyReq.setHeader('X-TCM-API-Key', tcmApiKey);
+          }
         });
       },
     },

@@ -3,6 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Plus, Search, X } from 'lucide-r
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 
+import { useAuth } from '../auth/AuthProvider';
 import { errorMessage } from '../api/client';
 import { useConsultations } from '../api/queries';
 import type { ConsultationStatus } from '../api/types';
@@ -11,6 +12,7 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { PAGE_SIZE, genderLabel } from '../lib/constants';
 import { formatDateTime, formatNumber } from '../lib/format';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
+import { canViewAllRole } from '../lib/roles';
 
 const STATUS_OPTIONS: Array<{ value: ConsultationStatus | undefined; label: string }> = [
   { value: undefined, label: '全部' },
@@ -22,6 +24,9 @@ export default function ConsultationsPage() {
   useDocumentTitle('问诊档案');
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
+  const { session } = useAuth();
+  const mayViewAll = canViewAllRole(session?.role);
+  const showAll = mayViewAll && searchParams.get('all') === '1';
 
   const rawStatus = searchParams.get('status');
   const status: ConsultationStatus | undefined =
@@ -42,13 +47,14 @@ export default function ConsultationsPage() {
     keyword: keyword || undefined,
     pageNum,
     pageSize: PAGE_SIZE,
+    all: showAll || undefined,
   });
 
   const items = query.data?.items ?? [];
   const total = query.data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const notice = (location.state as { notice?: string } | null)?.notice;
-  const hasFilter = Boolean(status || keyword);
+  const hasFilter = Boolean(status || keyword || showAll);
 
   const updateParams = (mutator: (params: URLSearchParams) => void) => {
     const next = new URLSearchParams(searchParams);
@@ -166,6 +172,22 @@ export default function ConsultationsPage() {
           <p aria-live="polite">
             {query.isPending ? '正在整理案卷…' : '共 ' + formatNumber(total) + ' 份案卷'}
           </p>
+          {mayViewAll ? (
+            <label className="archive-admin-toggle">
+              <input
+                type="checkbox"
+                checked={showAll}
+                onChange={(event) => {
+                  updateParams((params) => {
+                    if (event.target.checked) params.set('all', '1');
+                    else params.delete('all');
+                    params.set('page', '1');
+                  });
+                }}
+              />
+              查看全部用户的问诊
+            </label>
+          ) : null}
           {hasFilter ? (
             <button type="button" className="text-link" onClick={clearFilters}>
               清除筛选

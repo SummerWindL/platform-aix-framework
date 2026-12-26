@@ -16,11 +16,15 @@ public class SecurityUtil {
 
     public static String generateJwtToken(PikaiUser user) {
         long expireTime = System.currentTimeMillis() + Constants.TOKEN_EXPIRE_TIME;
+        String role = user.getRole() == null || user.getRole().trim().isEmpty()
+                ? "USER" : user.getRole().trim().toUpperCase(java.util.Locale.ROOT);
 
         return Jwts.builder()
                 .setSubject(user.getUserId())
                 .claim("accountId", user.getAccountId())
                 .claim("userName", user.getUserName())
+                .claim("role", role)
+                .claim("aud", "pikai")
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(expireTime))
                 .signWith(SignatureAlgorithm.HS256, Constants.JWT_SECRET)
@@ -37,6 +41,8 @@ public class SecurityUtil {
         return Jwts.builder()
                 // 将拼接字符串放入Subject
                 .setSubject(subject)
+                .claim("role", "USER")
+                .claim("aud", "pikai")
                 // 签发时间
                 .setIssuedAt(new Date())
                 // 过期时间
@@ -44,6 +50,26 @@ public class SecurityUtil {
                 // 签名密钥
                 .signWith(SignatureAlgorithm.HS256, Constants.JWT_SECRET)
                 // 生成字符串
+                .compact();
+    }
+
+    /** TCM 独立账号 token；aud=tcm，Pikai 过滤器不接受。 */
+    public static String generateTcmJwtToken(String userId, String email, String userName, String role) {
+        return generateTcmJwtToken(userId, email, userName, role, 0);
+    }
+
+    public static String generateTcmJwtToken(String userId, String email, String userName, String role, int tokenVersion) {
+        long expireTime = System.currentTimeMillis() + Constants.TOKEN_EXPIRE_TIME;
+        return Jwts.builder()
+                .setSubject(userId)
+                .claim("email", email)
+                .claim("userName", userName)
+                .claim("role", role == null ? "USER" : role)
+                .claim("tv", tokenVersion)
+                .claim("aud", "tcm")
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(expireTime))
+                .signWith(SignatureAlgorithm.HS256, Constants.JWT_SECRET)
                 .compact();
     }
 }

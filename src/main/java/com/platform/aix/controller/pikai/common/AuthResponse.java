@@ -12,6 +12,7 @@ public class AuthResponse {
     private String token;
     private String email;
     private String userName;
+    private String role;
     private Long expireTime;
 
     public String getUserId() {
@@ -44,6 +45,14 @@ public class AuthResponse {
 
     public void setUserName(String userName) {
         this.userName = userName;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public Long getExpireTime() {

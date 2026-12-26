@@ -167,6 +167,7 @@ export interface TcmConsultationDetail extends TcmConsultation {
 
 export interface TcmConsultationListItem {
   id: number;
+  ownerId?: string | null;
   patientName: string | null;
   gender: Gender | null;
   age: number | null;
@@ -203,4 +204,20 @@ export interface ConsultationListParams {
   keyword?: string;
   pageNum: number;
   pageSize: number;
+  all?: boolean;
+}
+
+export interface TcmRoleOption {
+  role: 'USER' | 'CLINICIAN' | 'REVIEWER' | 'ADMIN';
+  label: string;
+  permissions: string;
+}
+
+export interface TcmUserSummary {
+  userId: string;
+  email: string;
+  displayName: string;
+  role: 'USER' | 'CLINICIAN' | 'REVIEWER' | 'ADMIN';
+  enabled: boolean;
+  createdAt: string | null;
 }

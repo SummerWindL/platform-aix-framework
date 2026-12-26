@@ -9,10 +9,12 @@ import com.google.common.collect.Maps;
 import com.platform.aix.common.datacommon.db.domain.PikaiUser;
 import com.platform.aix.common.datacommon.db.service.pikai.PikaiUserService;
 import com.platform.aix.controller.pikai.common.ApiResponse;
+import com.platform.aix.security.RequirePermission;
 import com.platform.aix.controller.pikai.common.enums.ResponseCode;
 import com.platform.aix.controller.pikai.common.exception.BusinessException;
 import com.platform.aix.controller.pikai.common.request.PikaiPasswordReq;
 import com.platform.aix.controller.pikai.common.request.PikaiUserReq;
+import com.platform.aix.security.PikaiJwtAuthFilter;
 import com.platform.common.util.BeanUtil;
 import com.platform.common.util.StringUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,6 +40,7 @@ import java.util.UUID;
  * @date 2025年05月09日 17:46
  */
 @RestController
+@RequirePermission("account:self")
 @RequestMapping("/pikai/api/user")
 @Tag(name = "小程序-用户资料", description = "小程序用户资料与密码接口")
 public class UserProfileController {
@@ -61,8 +66,10 @@ public class UserProfileController {
     @PostMapping("/avatar")
     public ApiResponse<Map<String, Object>> uploadAvatar(
             @RequestParam("avatar") MultipartFile file,
-            @RequestParam("userId") String userId) {
+            @RequestParam("userId") String userId,
+            HttpServletRequest request) {
 
+        requireOwner(request, userId);
         try {
             // 1. 验证文件类型和大小
             if (file.isEmpty()) {
@@ -94,7 +101,9 @@ public class UserProfileController {
     }
     @Operation(summary = "更新用户资料")
     @PostMapping("profile")
-    public ApiResponse<String> getPikaiUser(@RequestBody PikaiUserReq pikaiUserReq){
+    public ApiResponse<String> getPikaiUser(@RequestBody PikaiUserReq pikaiUserReq, HttpServletRequest request){
+        requireOwner(request, pikaiUserReq.getUserId());
+        pikaiUserReq.setUserId(currentUser(request));
         PikaiUser user = new PikaiUser();
         BeanUtil.copyPropertiesIgnoreNull(user,pikaiUserReq);
         pikaiUserService.doUpdate(user);
@@ -102,7 +111,9 @@ public class UserProfileController {
     }
     @Operation(summary = "修改用户密码")
     @PostMapping("password")
-    public ApiResponse<String> updatePassword(@RequestBody PikaiPasswordReq pikaiPasswordReq){
+    public ApiResponse<String> updatePassword(@RequestBody PikaiPasswordReq pikaiPasswordReq, HttpServletRequest request){
+        requireOwner(request, pikaiPasswordReq.getUserId());
+        pikaiPasswordReq.setUserId(currentUser(request));
         if (!StringUtil.equals(pikaiPasswordReq.getNewPassword(),pikaiPasswordReq.getConfirmPassword())){
             throw new BusinessException(ResponseCode.PASSWORD_ARE_NOT_EQUALS.getCode(), "两次密码输入不匹配");
         }
@@ -120,6 +131,21 @@ public class UserProfileController {
 
         pikaiUserService.updatePassword(pikaiPasswordReq);
         return ApiResponse.success("成功");
+    }
+
+    private String currentUser(HttpServletRequest request) {
+        Object id = request.getAttribute(PikaiJwtAuthFilter.REQUEST_USER_ID_ATTR);
+        if (id == null) {
+            throw new BusinessException(ResponseCode.UNAUTHORIZED.getCode(), "未登录或登录已过期");
+        }
+        return id.toString();
+    }
+
+    private void requireOwner(HttpServletRequest request, String requestedUserId) {
+        String current = currentUser(request);
+        if (requestedUserId != null && !current.equals(requestedUserId)) {
+            throw new BusinessException(403, "无权操作其他用户的数据");
+        }
     }
 
     private boolean validatePassword(String rawPassword, String storedPassword, String salt, String encrypType) {

@@ -59,7 +59,7 @@ public interface PikaiTimelineContentService extends AsyncService<Integer, Pikai
      * @param keyword
      * @return java.util.List<com.platform.aix.common.datacommon.db.domain.PikaiTimelineContent>
      */
-    List<PikaiTimelineContent> queryContentByKeyword(String keyword);
+    List<PikaiTimelineContent> queryContentByKeyword(String keyword, String userId);
 
-    List<Map<String,Object>> countUserContentNum();
+    List<Map<String,Object>> countUserContentNum(String userId);
 }

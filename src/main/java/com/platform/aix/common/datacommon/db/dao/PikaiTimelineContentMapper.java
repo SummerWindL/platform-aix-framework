@@ -47,7 +47,7 @@ public interface PikaiTimelineContentMapper extends IMybatisMapper<PikaiTimeline
      * @date 2025/5/9 17:51
      * @return java.util.Map<java.lang.String,java.lang.Object>
      */
-    List<Map<String,Object>> countUserContentNum();
+    List<Map<String,Object>> countUserContentNum(@Param("userId") String userId);
 
     /**
      * 根据条件查询文章信息
@@ -56,5 +56,5 @@ public interface PikaiTimelineContentMapper extends IMybatisMapper<PikaiTimeline
      * @param keyword
      * @return java.util.List<com.platform.aix.common.datacommon.db.domain.PikaiTimelineContent>
      */
-    List<PikaiTimelineContent> selectContentByKeyword(String keyword);
+    List<PikaiTimelineContent> selectContentByKeyword(@Param("keyword") String keyword, @Param("userId") String userId);
 }

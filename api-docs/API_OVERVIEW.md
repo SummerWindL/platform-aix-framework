@@ -17,16 +17,18 @@
 
 ## 2. Spring MVC 接口清单（Knife4j 可查看）
 
-### 中医药方（6）
+### 中医药方（6，其中 2 条已停用）
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| PUT | `/api/tcm/{id}` | 更新药方 |
+| PUT | `/api/tcm/{id}` | 更新药方（2026-12-26 已实现，原先直接返回 null） |
 | GET | `/api/tcm` | 查询全部药方 |
 | POST | `/api/tcm` | 新增药方 |
-| DELETE | `/api/tcm` | 批量删除药方 |
-| POST | `/api/tcm/upload` | 上传药方文件 |
-| GET | `/api/tcm/download/{fileName}` | 下载药方文件 |
+| DELETE | `/api/tcm` | 批量删除药方（2026-12-26 已实现，原先为空操作） |
+| POST | `/api/tcm/upload` | **已停用，返回 501**；原实现为空且未做安全文件存储 |
+| GET | `/api/tcm/download/{fileName}` | **已停用，返回 501**；原实现返回 null 会 NPE |
+
+> 旧药方接口全部在 `/api/tcm/**` 的 TCM API-key 闸之后（默认无 key 401）。
 
 ### 中医问诊（15，2026-12-21 新增）
 

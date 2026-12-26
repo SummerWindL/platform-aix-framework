@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { errorMessage } from '../api/client';
-import { useCreateConsultation, useTemplate } from '../api/queries';
+import { useCreateConsultation, useStats, useTemplate } from '../api/queries';
 import type { ConsultationFormValues } from '../lib/validation';
 import { ConsultationForm } from '../components/consultation/ConsultationForm';
 import { InlineAlert } from '../components/ui/StateBlock';
@@ -20,6 +20,7 @@ const FALLBACK_DISCLAIMER =
 export default function ConsultPage() {
   useDocumentTitle('问诊台');
   const templateQuery = useTemplate();
+  const statsQuery = useStats();
   const createMutation = useCreateConsultation();
   const navigate = useNavigate();
   const liveValues = useConsultationDraft((state) => state.values);
@@ -154,7 +155,7 @@ export default function ConsultPage() {
               <ArrowLeft size={14} aria-hidden="true" />
               先读一读使用指南
             </Link>
-            <p className="workbench__stat">{formatNumber(317582)} 条知识 · 每一条都能点回原文</p>
+            <p className="workbench__stat">{formatNumber(statsQuery.data?.knowledgeTotal)} 条知识 · 每一条都能点回原文</p>
           </aside>
         </div>
       </div>

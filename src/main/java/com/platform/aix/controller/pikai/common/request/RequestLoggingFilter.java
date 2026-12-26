@@ -74,24 +74,12 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
         // 计算处理时间
         long duration = System.currentTimeMillis() - startTime;
 
-        // 记录完整请求信息
+        // 只记录元数据：query / body 可能含患者主诉、密码、验证码，绝不落日志。
         if (log.isDebugEnabled()) {
-//            log.debug("Request: {} {} | Query: {} | Headers: [{}] | Body: {} | Duration: {}ms",
-//                    method, requestURI, queryString, headers, requestBody, duration);
-            // 记录错误日志
-            log.debug("获取到API请求 - URI: {} | 方法: {} | 查询参数: {} | 请求体: {}",
-                    requestURI,
-                    method,
-                    queryString != null ? queryString : "",
-                    requestBody != null ? requestBody : "");
+            log.debug("API 请求完成 - URI: {} | 方法: {} | 耗时: {}ms | 请求体长度: {} 字节",
+                    requestURI, method, duration, requestBody.length());
         } else {
-//            log.info("Request: {} {} | Query: {} | Body Length: {} | Duration: {}ms",
-//                    method, requestURI, queryString, requestBody.length(), duration);
-            log.info("获取到API请求 - URI: {} | 方法: {} | 查询参数: {} | 请求体: {}",
-                    requestURI,
-                    method,
-                    queryString != null ? queryString : "",
-                    requestBody != null ? requestBody : "");
+            log.info("API 请求完成 - URI: {} | 方法: {} | 耗时: {}ms", requestURI, method, duration);
         }
     }
 }

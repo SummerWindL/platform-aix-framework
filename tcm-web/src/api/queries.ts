@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { ApiError } from './client';
 import {
   completeConsultation,
   createConsultation,
@@ -43,9 +44,12 @@ export const queryKeys = {
   consultation: (id: number) => ['tcm', 'consultation', id] as const,
 };
 
+const shouldRetry = (failureCount: number, error: unknown) =>
+  failureCount < 1 && !(error instanceof ApiError && error.code >= 400 && error.code < 500);
+
 const COMMON_QUERY = {
   refetchOnWindowFocus: false,
-  retry: 1,
+  retry: shouldRetry,
 };
 
 export function useStats() {

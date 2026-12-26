@@ -16,16 +16,19 @@ public class ApiResponse<T> implements Serializable {
     private int code;       // 业务状态码 (非HTTP状态码)
     private String message; // 提示信息
     private T data;         // 业务数据
+    @Builder.Default
     private long timestamp = System.currentTimeMillis(); // 时间戳
 
     public ApiResponse(int code, String message, T data) {
         this.code = code;
         this.message = message;
         this.data = data;
+        this.timestamp = System.currentTimeMillis();
     }
 
     public ApiResponse(String message) {
         this.message = message;
+        this.timestamp = System.currentTimeMillis();
     }
 
     // 快速成功响应静态方法
@@ -46,6 +49,7 @@ public class ApiResponse<T> implements Serializable {
     public ApiResponse(int code, String message) {
         this.code = code;
         this.message = message;
+        this.timestamp = System.currentTimeMillis();
     }
 
     public int getCode() {
@@ -85,6 +89,6 @@ public class ApiResponse<T> implements Serializable {
         this.code = code;
         this.message = message;
         this.data = data;
-        this.timestamp = timestamp;
+        this.timestamp = timestamp == 0 ? System.currentTimeMillis() : timestamp;
     }
 }

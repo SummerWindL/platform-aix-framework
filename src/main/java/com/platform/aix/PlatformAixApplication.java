@@ -40,7 +40,7 @@ import java.util.concurrent.*;
         scanBasePackages = {"com.platform", "com.lemon"},
         scanBasePackageClasses = {StarterService.class}
 )
-@MapperScan("com.platform.aix.common.datacommon.db.dao")
+@MapperScan({"com.platform.aix.common.datacommon.db.dao", "com.platform.aix.tcm.mapper"})
 public class PlatformAixApplication implements CommandLineRunner {
 
     private static Logger logger = LoggerFactory.getLogger(PlatformAixApplication.class);

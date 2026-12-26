@@ -1,5 +1,8 @@
 package com.platform.aix.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.platform.aix.common.annotation.Access;
 import com.platform.aix.common.annotation.AccessLimit;
 import com.platform.aix.common.response.APIResponse;
@@ -45,6 +48,7 @@ import java.util.zip.ZipOutputStream;
 @RequestMapping("/api/wod2Pdf")
 @Access()
 @CrossOrigin()
+@Tag(name = "Word 转 PDF", description = "Word 转 PDF 及文件下载接口")
 public class Word2PdfController {
 
     private static Logger log = LoggerFactory.getLogger(Word2PdfController.class);
@@ -53,6 +57,7 @@ public class Word2PdfController {
     @Autowired
     private FileService fileService;
 
+    @Operation(summary = "上传文件")
     @PostMapping("/upload")
     @ResponseBody
     public APIResponse word2PdfRequest(MultipartFile file) {
@@ -65,6 +70,7 @@ public class Word2PdfController {
      * @param response
      * @param fileUrl
      */
+    @Operation(summary = "下载文件")
     @GetMapping("/downLoadFile")
     @ResponseBody
     @AccessLimit(limit = 1,sec = 10) //该接口访问限制 10秒一次 不生效
@@ -72,6 +78,7 @@ public class Word2PdfController {
         fileService.downLoadFile(response,fileUrl);
     }
 
+    @Operation(summary = "批量下载并打包 ZIP")
     @PostMapping("/batchDownLoad")
     @ResponseBody
     @AccessLimit(limit = 1, sec = 30) // 增加接口限流
@@ -133,6 +140,7 @@ public class Word2PdfController {
     }
 
 
+    @Operation(summary = "上传并转换 Word 为 PDF")
     @RequestMapping(value = "/wordUploadAndConvert2Pdf")
     @ResponseBody
     public APIResponse wordUploadAndConvert2Pdf(HttpServletRequest request, HttpServletResponse response,

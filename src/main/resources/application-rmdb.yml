@@ -22,6 +22,13 @@ spring:
           username: postgres
           password: ENC(xFiozk5HD0j56fydUg2o+g==)
           driver-class-name: org.postgresql.Driver # 3.2.0开始支持SPI可省略此配置
+        # 中医问诊模块：同一个 PostgreSQL 实例上的 postgres 数据库 → zysj schema
+        # 只读引用 zysj 四张知识表 + 读写 tcm_consult_session（DDL 见 db_design/db_create/20261221_tcm_consultation.sql）
+        zysj:
+          url: jdbc:postgresql://localhost:5432/postgres?stringtype=unspecified&currentSchema=zysj
+          username: postgres
+          password: ENC(xFiozk5HD0j56fydUg2o+g==)
+          driver-class-name: org.postgresql.Driver
 #          url: jdbc:oracle:thin:@//192.168.101.95:1521/orcl
 #          username: BS306_DEV_20220707
 #          password: BS306_DEV_20220707

@@ -66,7 +66,7 @@ public class JasyptEncryptionTest extends PlatformAixApplicationTests {
     @Test
     public void testSpringBootEncryption() {
         // 使用Spring Boot集成的加密器
-        String originalText = "root";
+        String originalText = "";
 
         // 加密
         String encryptedText = stringEncryptor.encrypt(originalText);

@@ -1,5 +1,8 @@
 package com.platform.aix.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.cluster.platform.redis.common.IValue;
 import com.cluster.platform.redis.common.Value;
 import com.platform.aix.service.redisservice.param.service.UserInfoParamValService;
@@ -23,10 +26,12 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/redis")
+@Tag(name = "Redis 示例", description = "Redis 功能测试接口")
 public class RedisController {
     @Autowired
     private UserInfoParamValService userInfoParamValService;
 
+    @Operation(summary = "写入 Redis 用户参数测试数据")
     @GetMapping("/writePipeline")
     public void redis(){
         //redis 服务测试

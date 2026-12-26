@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.platform.aix.tcm.mapper.TcmKnowledgeMapper">
+
+  <resultMap id="knowledgeCardMap" type="com.platform.aix.tcm.model.TcmKnowledgeCard">
+    <result column="source" property="source"/>
+    <result column="id" property="id"/>
+    <result column="category_id" property="categoryId"/>
+    <result column="category_name" property="categoryName"/>
+    <result column="title" property="title"/>
+    <result column="subtitle" property="subtitle"/>
+    <result column="excerpt" property="excerpt"/>
+    <result column="search_text" property="searchText"/>
+  </resultMap>
+
+  <resultMap id="categoryRowMap" type="com.platform.aix.tcm.model.TcmCategoryRow">
+    <id column="id" property="id"/>
+    <result column="channel_code" property="channelCode"/>
+    <result column="group_code" property="groupCode"/>
+    <result column="sort_order" property="sortOrder"/>
+    <result column="title" property="title"/>
+    <result column="pinyin" property="pinyin"/>
+    <result column="folder_path" property="folderPath"/>
+    <result column="has_profile" property="hasProfile"/>
+    <result column="summary" property="summary"/>
+    <result column="content" property="content"/>
+  </resultMap>
+
+  <resultMap id="categoryCountMap" type="com.platform.aix.tcm.model.TcmCategoryCount">
+    <result column="source" property="source"/>
+    <result column="category_id" property="categoryId"/>
+    <result column="content_count" property="count"/>
+  </resultMap>
+
+  <!-- ==================== FORMULA: zysjyj typeid in (39,84) ==================== -->
+
+  <sql id="formulaFilter">
+    WHERE y.typeid IN (39, 84)
+    <if test="categoryId != null">
+      AND y.typeid = #{categoryId}
+    </if>
+    <if test="keywordRegex != null and keywordRegex != ''">
+      AND CONCAT_WS(' ', y.mingcheng, y.pinyin, y.gongnengzz, y.yongfayl, y.chufang) ~* #{keywordRegex}
+    </if>
+  </sql>
+
+  <select id="searchFormulas" resultMap="knowledgeCardMap">
+    SELECT 'formula' AS source, y.id, y.typeid AS category_id,
+           c.cell_biaoti AS category_name,
+           y.mingcheng AS title,
+           COALESCE(NULLIF(y.chuchu, ''), y.pinyin) AS subtitle,
+           LEFT(COALESCE(NULLIF(y.gongnengzz, ''), NULLIF(y.chufang, ''), NULLIF(y.yongfayl, ''), ''), 200) AS excerpt,
+           LOWER(LEFT(CONCAT_WS(' ', y.mingcheng, y.pinyin, y.gongnengzz, y.yongfayl, y.chufang), 4000)) AS search_text
+    FROM zysj.zysjyj y
+    LEFT JOIN zysj.zysjcell c ON c.cell_id = y.typeid
+    <include refid="formulaFilter"/>
+    ORDER BY
+    <if test="keywordRegex != null and keywordRegex != ''">
+      CASE WHEN y.mingcheng ~* #{keywordRegex} THEN 0 ELSE 1 END,
+    </if>
+    y.id
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countFormulas" resultType="long">
+    SELECT COUNT(*) FROM zysj.zysjyj y
+    <include refid="formulaFilter"/>
+  </select>
+
+  <!-- ==================== HERB: zysjyj typeid = 40 ==================== -->
+
+  <sql id="herbFilter">
+    WHERE y.typeid = 40
+    <if test="categoryId != null">
+      AND y.typeid = #{categoryId}
+    </if>
+    <if test="keywordRegex != null and keywordRegex != ''">
+      AND CONCAT_WS(' ', y.mingcheng, y.pinyin, y.xingwei, y.guijing, y.gongnengzz,
+                    y.yongfayl, y.zhuyi, y.yaolizy, y.chufang) ~* #{keywordRegex}
+    </if>
+  </sql>
+
+  <select id="searchHerbs" resultMap="knowledgeCardMap">
+    SELECT 'herb' AS source, y.id, y.typeid AS category_id,
+           c.cell_biaoti AS category_name,
+           y.mingcheng AS title,
+           COALESCE(NULLIF(y.xingwei, ''), NULLIF(y.pinyin, ''), NULLIF(y.chuchu, '')) AS subtitle,
+           LEFT(COALESCE(NULLIF(y.gongnengzz, ''), NULLIF(y.chufang, ''), NULLIF(y.yongfayl, ''), ''), 200) AS excerpt,
+           LOWER(LEFT(CONCAT_WS(' ', y.mingcheng, y.pinyin, y.xingwei, y.guijing, y.gongnengzz,
+                               y.yongfayl, y.zhuyi, y.yaolizy, y.chufang), 4000)) AS search_text
+    FROM zysj.zysjyj y
+    LEFT JOIN zysj.zysjcell c ON c.cell_id = y.typeid
+    <include refid="herbFilter"/>
+    ORDER BY
+    <if test="keywordRegex != null and keywordRegex != ''">
+      CASE WHEN y.mingcheng ~* #{keywordRegex} THEN 0 ELSE 1 END,
+    </if>
+    y.id
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countHerbs" resultType="long">
+    SELECT COUNT(*) FROM zysj.zysjyj y
+    <include refid="herbFilter"/>
+  </select>
+
+  <!-- ==================== THEORY: zysjllsj ==================== -->
+
+  <sql id="theoryFilter">
+    <where>
+      <if test="categoryId != null">
+        AND l.typeid = #{categoryId}
+      </if>
+      <if test="keywordRegex != null and keywordRegex != ''">
+        AND CONCAT_WS(' ', l.biaoti, l.neirong) ~* #{keywordRegex}
+      </if>
+    </where>
+  </sql>
+
+  <select id="searchTheory" resultMap="knowledgeCardMap">
+    SELECT 'theory' AS source, l.id, l.typeid AS category_id,
+           c.cell_biaoti AS category_name,
+           l.biaoti AS title,
+           c.cell_biaoti AS subtitle,
+           LEFT(COALESCE(l.neirong, ''), 200) AS excerpt,
+           LOWER(LEFT(CONCAT_WS(' ', l.biaoti, l.neirong), 4000)) AS search_text
+    FROM zysj.zysjllsj l
+    LEFT JOIN zysj.zysjcell c ON c.cell_id = l.typeid
+    <include refid="theoryFilter"/>
+    ORDER BY
+    <if test="keywordRegex != null and keywordRegex != ''">
+      CASE WHEN l.biaoti ~* #{keywordRegex} THEN 0 ELSE 1 END,
+    </if>
+    l.id
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countTheory" resultType="long">
+    SELECT COUNT(*) FROM zysj.zysjllsj l
+    <include refid="theoryFilter"/>
+  </select>
+
+  <!-- ==================== ARTICLE: zysjzhsj ==================== -->
+
+  <sql id="articleFilter">
+    <where>
+      <if test="categoryId != null">
+        AND z.typeid = #{categoryId}
+      </if>
+      <if test="keywordRegex != null and keywordRegex != ''">
+        AND CONCAT_WS(' ', z.biaoti, z.keyword, z.zhailu, z.neirong) ~* #{keywordRegex}
+      </if>
+    </where>
+  </sql>
+
+  <select id="searchArticles" resultMap="knowledgeCardMap">
+    SELECT 'article' AS source, z.id, z.typeid AS category_id,
+           c.cell_biaoti AS category_name,
+           z.biaoti AS title,
+           COALESCE(NULLIF(z.keyword, ''), NULLIF(z.zhailu, ''), TO_CHAR(z.shijian, 'YYYY-MM-DD')) AS subtitle,
+           LEFT(COALESCE(z.neirong, ''), 200) AS excerpt,
+           LOWER(LEFT(CONCAT_WS(' ', z.biaoti, z.keyword, z.zhailu, z.neirong), 4000)) AS search_text
+    FROM zysj.zysjzhsj z
+    LEFT JOIN zysj.zysjcell c ON c.cell_id = z.typeid
+    <include refid="articleFilter"/>
+    ORDER BY
+    <if test="keywordRegex != null and keywordRegex != ''">
+      CASE WHEN z.biaoti ~* #{keywordRegex} THEN 0 ELSE 1 END,
+    </if>
+    z.id
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countArticles" resultType="long">
+    SELECT COUNT(*) FROM zysj.zysjzhsj z
+    <include refid="articleFilter"/>
+  </select>
+
+  <!-- ==================== DETAILS ==================== -->
+
+  <select id="selectFormulaDetail" resultType="java.util.LinkedHashMap">
+    SELECT to_jsonb(y)::text AS data,
+           y.typeid AS category_id,
+           c.cell_biaoti AS category_name,
+           y.mingcheng AS title
+    FROM zysj.zysjyj y
+    LEFT JOIN zysj.zysjcell c ON c.cell_id = y.typeid
+    WHERE y.id = #{id} AND y.typeid IN (39, 84)
+  </select>
+
+  <select id="selectHerbDetail" resultType="java.util.LinkedHashMap">
+    SELECT to_jsonb(y)::text AS data,
+           y.typeid AS category_id,
+           c.cell_biaoti AS category_name,
+           y.mingcheng AS title
+    FROM zysj.zysjyj y
+    LEFT JOIN zysj.zysjcell c ON c.cell_id = y.typeid
+    WHERE y.id = #{id} AND y.typeid = 40
+  </select>
+
+  <select id="selectTheoryDetail" resultType="java.util.LinkedHashMap">
+    SELECT to_jsonb(l)::text AS data,
+           l.typeid AS category_id,
+           c.cell_biaoti AS category_name,
+           l.biaoti AS title
+    FROM zysj.zysjllsj l
+    LEFT JOIN zysj.zysjcell c ON c.cell_id = l.typeid
+    WHERE l.id = #{id}
+  </select>
+
+  <select id="selectArticleDetail" resultType="java.util.LinkedHashMap">
+    SELECT to_jsonb(z)::text AS data,
+           z.typeid AS category_id,
+           c.cell_biaoti AS category_name,
+           z.biaoti AS title
+    FROM zysj.zysjzhsj z
+    LEFT JOIN zysj.zysjcell c ON c.cell_id = z.typeid
+    WHERE z.id = #{id}
+  </select>
+
+  <!-- ==================== CATEGORY TREE + STATS ==================== -->
+
+  <select id="selectCategoryRows" resultMap="categoryRowMap">
+    SELECT cell_id AS id,
+           cell_0 AS channel_code,
+           cell_1 AS group_code,
+           cell_2 AS sort_order,
+           cell_biaoti AS title,
+           cell_pinyin AS pinyin,
+           cell_wenjianjia AS folder_path,
+           (COALESCE(cell_neirong, '') != '' OR COALESCE(cell_jianjie, '') != '') AS has_profile
+    FROM zysj.zysjcell
+    ORDER BY cell_0, cell_1, cell_2, cell_id
+  </select>
+
+  <select id="selectCategoryProfile" resultMap="categoryRowMap">
+    SELECT cell_id AS id,
+           cell_0 AS channel_code,
+           cell_1 AS group_code,
+           cell_2 AS sort_order,
+           cell_biaoti AS title,
+           cell_pinyin AS pinyin,
+           cell_wenjianjia AS folder_path,
+           cell_jianjie AS summary,
+           cell_neirong AS content,
+           (COALESCE(cell_neirong, '') != '' OR COALESCE(cell_jianjie, '') != '') AS has_profile
+    FROM zysj.zysjcell
+    WHERE cell_id = #{id}
+  </select>
+
+  <select id="selectCategoryCounts" resultMap="categoryCountMap">
+    SELECT 'formula' AS source, typeid AS category_id, COUNT(*) AS content_count
+    FROM zysj.zysjyj WHERE typeid IN (39, 84) GROUP BY typeid
+    UNION ALL
+    SELECT 'herb', typeid, COUNT(*) FROM zysj.zysjyj WHERE typeid = 40 GROUP BY typeid
+    UNION ALL
+    SELECT 'theory', typeid, COUNT(*) FROM zysj.zysjllsj GROUP BY typeid
+    UNION ALL
+    SELECT 'article', typeid, COUNT(*) FROM zysj.zysjzhsj GROUP BY typeid
+  </select>
+
+  <select id="selectStats" resultType="com.platform.aix.tcm.model.TcmStatCount">
+    SELECT 'category' AS metric, COUNT(*) AS value FROM zysj.zysjcell
+    UNION ALL SELECT 'formula', COUNT(*) FROM zysj.zysjyj WHERE typeid IN (39, 84)
+    UNION ALL SELECT 'herb', COUNT(*) FROM zysj.zysjyj WHERE typeid = 40
+    UNION ALL SELECT 'theory', COUNT(*) FROM zysj.zysjllsj
+    UNION ALL SELECT 'article', COUNT(*) FROM zysj.zysjzhsj
+    UNION ALL SELECT 'consultation', COUNT(*) FROM zysj.tcm_consult_session
+    UNION ALL SELECT 'completed', COUNT(*) FROM zysj.tcm_consult_session WHERE status = 'COMPLETED'
+    UNION ALL SELECT 'profile', COUNT(*) FROM zysj.zysjcell WHERE COALESCE(cell_neirong, '') != '' OR COALESCE(cell_jianjie, '') != ''
+  </select>
+
+</mapper>

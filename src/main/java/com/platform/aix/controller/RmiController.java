@@ -1,5 +1,8 @@
 package com.platform.aix.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.platform.aix.module.rmi.RMIParseDataService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,10 +18,12 @@ import java.util.Map;
  * @since V1.0.0
  */
 @RestController("/rmi")
+@Tag(name = "RMI 远程调用", description = "RMI 远程方法调用示例")
 public class RmiController {
     @Autowired
     private WebApplicationContext webApplicationContext;
 
+    @Operation(summary = "测试 RMI 数据解析调用")
     @GetMapping("/doInvoke")
     public void test(){
         RMIParseDataService rmiService = (RMIParseDataService) webApplicationContext.getBean("rmiService");

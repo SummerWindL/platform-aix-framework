@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light;
+
+  /* Paper and ink */
+  --paper: #f4efe2;
+  --paper-raised: #fbf8f0;
+  --paper-deep: #e7ddc9;
+  --ink: #1b2a22;
+  --ink-2: #32463c;
+  --muted: #5d6b61;
+  --line: rgba(27, 42, 34, 0.14);
+  --line-strong: rgba(27, 42, 34, 0.3);
+
+  /* Pigments */
+  --pine: #1e4538;
+  --pine-2: #2f5a49;
+  --jade: #5c7b67;
+  --cinnabar: #a74331;
+  --cinnabar-deep: #7f3022;
+  --gold: #9d7736;
+  --mist: #dce5da;
+  --warning-soft: #f5e0d8;
+  --success-soft: #e1ebd9;
+
+  /* Source colours */
+  --source-formula: #1e4538;
+  --source-formula-soft: #dce7de;
+  --source-herb: #8b6a2d;
+  --source-herb-soft: #f0e4c7;
+  --source-theory: #32463c;
+  --source-theory-soft: #e1e6e0;
+  --source-article: #a74331;
+  --source-article-soft: #f5e0d8;
+
+  /* Typography */
+  --font-display: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --text-display: clamp(3.55rem, 8.7vw, 7.45rem);
+  --text-title: clamp(2.35rem, 4.8vw, 4.65rem);
+  --text-h2: clamp(1.55rem, 2.6vw, 2.35rem);
+  --text-h3: clamp(1.15rem, 1.8vw, 1.45rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-label: 0.72rem;
+
+  /* Space, shape, depth */
+  --container: 1240px;
+  --header-height: 76px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 18px 52px rgba(25, 40, 31, 0.08);
+  --shadow-lift: 0 26px 72px rgba(25, 40, 31, 0.14);
+  --shadow-paper: 0 1px 0 rgba(255, 250, 238, 0.72) inset, 0 16px 48px rgba(35, 40, 22, 0.06);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur: 200ms;
+  --z-header: 50;
+}
+
+[data-source='formula'] {
+  --source-color: var(--source-formula);
+  --source-soft: var(--source-formula-soft);
+}
+
+[data-source='herb'] {
+  --source-color: var(--source-herb);
+  --source-soft: var(--source-herb-soft);
+}
+
+[data-source='theory'] {
+  --source-color: var(--source-theory);
+  --source-soft: var(--source-theory-soft);
+}
+
+[data-source='article'] {
+  --source-color: var(--source-article);
+  --source-soft: var(--source-article-soft);
+}

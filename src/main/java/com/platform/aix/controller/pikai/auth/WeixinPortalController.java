@@ -1,5 +1,8 @@
 package com.platform.aix.controller.pikai.auth;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSON;
 import com.google.common.cache.Cache;
@@ -34,6 +37,7 @@ import java.util.Date;
 @RestController()
 //@CrossOrigin("*")
 @RequestMapping("/api/v1/weixin/portal/")
+@Tag(name = "微信公众号回调", description = "微信公众号服务器验签与消息回调")
 public class WeixinPortalController {
     private static final long TOKEN_EXPIRE_TIME = 86400000; // 24小时
     private static final String JWT_SECRET = "pikai-auth";
@@ -49,6 +53,7 @@ public class WeixinPortalController {
     /**
      * 验签，硬编码 token ae86 - 按需修改
      */
+    @Operation(summary = "微信公众号服务器验签")
     @GetMapping(value = "receive", produces = "text/plain;charset=utf-8")
     public String validate(@RequestParam(value = "signature", required = false) String signature,
                            @RequestParam(value = "timestamp", required = false) String timestamp,
@@ -74,6 +79,7 @@ public class WeixinPortalController {
     /**
      * 回调，接收公众号消息【扫描登录，会接收到消息】
      */
+    @Operation(summary = "接收微信公众号消息回调")
     @PostMapping(value = "receive", produces = "application/xml; charset=UTF-8")
     public String post(@RequestBody String requestBody,
                        @RequestParam("signature") String signature,

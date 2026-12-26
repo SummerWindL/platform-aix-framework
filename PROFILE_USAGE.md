@@ -63,3 +63,7 @@ JUnit：`@ActiveProfiles({"minimal"})`
 - `spring.autoconfigure.exclude` 里对 `ElasticsearchRestClientAutoConfiguration` 的排除保持原样即可。ES 客户端由 `RestHighLevelClientConfig` 按 `es.esEnabled` 自己创建，不需要再手动注释排除项。
 - 如果 Active profiles 里带了 `redis` 但本机没有 Redis，启动时 `@PostConstruct` 预热缓存会报 `RedisConnectionFailureException`。这是预期行为：已经声明依赖 Redis。
 - spring-boot-admin 客户端配置已从 `application-test.yml` 移到 `application-sba.yml`（`sba` profile）。没启用 sba 就不会有那条注册失败 WARN。
+
+## 接口文档（Knife4j）
+
+启动后访问 http://localhost:8071/doc.html（分组：`platform-aix`）。完整接口清单（含 Knife4j 扫描不到的 `cmd_xxx` 命令式接口）见 [api-docs/API_OVERVIEW.md](api-docs/API_OVERVIEW.md)。

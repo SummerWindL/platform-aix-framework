@@ -1,5 +1,8 @@
 package com.platform.aix.controller.pikai.auth;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.cluster.platform.redis.ICache;
 import com.google.code.kaptcha.Producer;
 import com.google.common.cache.Cache;
@@ -56,6 +59,7 @@ import java.util.concurrent.TimeUnit;
 @RestController
 @RequestMapping("/pikai/api/auth")
 @RequiredArgsConstructor
+@Tag(name = "小程序-认证", description = "小程序登录、注册、验证码等认证接口")
 public class AuthController{
 
     private static final int MAX_LOGIN_ATTEMPTS = 5;
@@ -80,6 +84,7 @@ public class AuthController{
      * 获取微信 ticket 凭证
      * <a href="http://xfg-studio.natapp1.cc/api/v1/login/weixin_qrcode_ticket">/api/v1/login/weixin_qrcode_ticket</a>
      */
+    @Operation(summary = "获取微信扫码登录 ticket")
     @RequestMapping(value = "weixin_qrcode_ticket", method = RequestMethod.GET)
     public ApiResponse<String> weixinQrCodeTicket() {
         try {
@@ -106,6 +111,7 @@ public class AuthController{
      * @date 2025/6/10 18:50
      * @return com.platform.aix.controller.pikai.common.ApiResponse<java.lang.Object>
      */
+    @Operation(summary = "获取微信登录二维码")
     @RequestMapping(value = "wechat/qrcode", method = RequestMethod.GET)
     public ApiResponse<Map<String,Object>> getQrCode() {
         try {
@@ -132,6 +138,7 @@ public class AuthController{
      * 轮训登录
      * <a href="http://xfg-studio.natapp1.cc/api/v1/login/check_login">/api/v1/login/check_login</a>
      */
+    @Operation(summary = "轮询微信扫码登录结果")
     @RequestMapping(value = "wechat/check_login", method = RequestMethod.POST)
     public ApiResponse<Map<String,String>> checkLogin(@RequestBody String ticket) {
         try {
@@ -168,6 +175,7 @@ public class AuthController{
         }
     }
 
+    @Operation(summary = "邮箱注册")
     @PostMapping("register")
     public ApiResponse<String> registerUser(@RequestBody LoginRequest registerRequest) {
         // 0. 校验验证码
@@ -194,6 +202,7 @@ public class AuthController{
     }
 
 
+    @Operation(summary = "邮箱密码登录")
     @PostMapping("login")
     public ApiResponse<AuthResponse> loginUser(@RequestBody LoginRequest loginRequest) {
         // 1. 根据邮箱查找用户
@@ -244,6 +253,7 @@ public class AuthController{
         return ApiResponse.success(response);
     }
 
+    @Operation(summary = "获取验证码")
     @GetMapping("/captcha")
     public ApiResponse<Map<String, String>> getCaptcha(HttpSession session) {
         // 生成验证码文本
@@ -279,6 +289,7 @@ public class AuthController{
         return ApiResponse.success(result);
     }
 
+    @Operation(summary = "校验登录态并返回用户信息")
     @GetMapping("session")
     public ApiResponse<PikaiUser> validateSession(@RequestHeader("Authorization") String token) {
         // 验证token有效性
@@ -315,6 +326,7 @@ public class AuthController{
      * @param token
      * @return com.platform.aix.controller.pikai.common.ApiResponse<com.platform.aix.controller.pikai.common.AuthResponse>
      */
+    @Operation(summary = "刷新登录 token")
     @PostMapping("refresh-token")
     public ApiResponse<AuthResponse> refreshToken(@RequestHeader("Authorization") String token) {
         // 验证旧token (即使过期也可以读取信息)

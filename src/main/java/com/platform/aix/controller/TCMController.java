@@ -1,5 +1,8 @@
 package com.platform.aix.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.platform.aix.common.datacommon.db.domain.Prescription;
 import com.platform.aix.common.datacommon.db.service.TCMService;
 import org.elasticsearch.common.collect.Map;
@@ -20,11 +23,13 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/tcm")
+@Tag(name = "中医药方", description = "中医药方管理接口")
 public class TCMController {
 
     @Autowired
     private TCMService tcmService;
 
+    @Operation(summary = "上传药方文件")
     @PostMapping("/upload")
     public ResponseEntity<?> uploadFile(@RequestParam("file") MultipartFile file) {
         String fileName = tcmService.storeFile(file);
@@ -34,26 +39,31 @@ public class TCMController {
         ));
     }
 
+    @Operation(summary = "查询全部药方")
     @GetMapping
     public List<Prescription> getAllPrescriptions() {
         return tcmService.getAllPrescriptions();
     }
 
+    @Operation(summary = "新增药方")
     @PostMapping
     public Prescription addPrescription(@RequestBody Prescription prescription) {
         return tcmService.savePrescription(prescription);
     }
 
+    @Operation(summary = "更新药方")
     @PutMapping("/{id}")
     public Prescription updatePrescription(@PathVariable Long id, @RequestBody Prescription prescription) {
         return tcmService.updatePrescription(id, prescription);
     }
 
+    @Operation(summary = "批量删除药方")
     @DeleteMapping
     public void deletePrescriptions(@RequestBody List<Long> ids) {
         tcmService.deletePrescriptions(ids);
     }
 
+    @Operation(summary = "下载药方文件")
     @GetMapping("/download/{fileName:.+}")
     public ResponseEntity<Resource> downloadFile(@PathVariable String fileName) {
         Resource resource = tcmService.loadFile(fileName);

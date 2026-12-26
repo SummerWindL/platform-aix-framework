@@ -1,5 +1,8 @@
 package com.platform.aix.controller.pikai.validate;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.google.protobuf.Api;
 import com.platform.aix.common.datacommon.db.service.pikai.PikaiEmailVerificationService;
 import com.platform.aix.controller.pikai.common.ApiResponse;
@@ -22,10 +25,12 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/pikai/api/email")
+@Tag(name = "小程序-邮箱验证", description = "邮箱验证接口")
 public class PikaiEmailVerificationController {
     @Autowired
     private PikaiEmailVerificationService pikaiEmailVerificationService;
 
+    @Operation(summary = "重新发送邮箱验证邮件")
     @PostMapping("/resend")
     public ApiResponse<?> resendVerificationEmail(@RequestParam String email) {
         boolean sent = pikaiEmailVerificationService.sendVerificationEmail(email);
@@ -50,6 +55,7 @@ public class PikaiEmailVerificationController {
      * @param code
      * @return org.springframework.http.ResponseEntity<java.lang.Void>
      */
+    @Operation(summary = "验证邮箱（302 跳转前端页面）")
     @GetMapping("/verify")
     public ResponseEntity<Void> verifyEmail(@RequestParam String code) {
         boolean verified = pikaiEmailVerificationService.verifyEmail(code);

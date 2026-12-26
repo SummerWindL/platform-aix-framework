@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.platform.aix.tcm.mapper.TcmConsultationMapper">
+
+  <resultMap id="consultationMap" type="com.platform.aix.tcm.model.TcmConsultation">
+    <id column="id" property="id"/>
+    <result column="patient_name" property="patientName"/>
+    <result column="gender" property="gender"/>
+    <result column="age" property="age"/>
+    <result column="chief_complaint" property="chiefComplaint"/>
+    <result column="present_illness" property="presentIllness"/>
+    <result column="inspection" property="inspection"/>
+    <result column="auscultation" property="auscultation"/>
+    <result column="inquiry" property="inquiry"/>
+    <result column="palpation" property="palpation"/>
+    <result column="status" property="status"/>
+    <result column="analysis_json" property="analysisJson"/>
+    <result column="recommendation_count" property="recommendationCount"/>
+    <result column="created_at" property="createdAt"/>
+    <result column="updated_at" property="updatedAt"/>
+    <result column="analyzed_at" property="analyzedAt"/>
+    <result column="completed_at" property="completedAt"/>
+  </resultMap>
+
+  <resultMap id="listItemMap" type="com.platform.aix.tcm.model.TcmConsultationListItem">
+    <id column="id" property="id"/>
+    <result column="patient_name" property="patientName"/>
+    <result column="gender" property="gender"/>
+    <result column="age" property="age"/>
+    <result column="chief_complaint" property="chiefComplaint"/>
+    <result column="status" property="status"/>
+    <result column="recommendation_count" property="recommendationCount"/>
+    <result column="created_at" property="createdAt"/>
+    <result column="updated_at" property="updatedAt"/>
+    <result column="analyzed_at" property="analyzedAt"/>
+    <result column="completed_at" property="completedAt"/>
+  </resultMap>
+
+  <sql id="consultationColumns">
+    id, patient_name, gender, age, chief_complaint, present_illness,
+    inspection, auscultation, inquiry, palpation, status,
+    analysis_json::text AS analysis_json, recommendation_count,
+    created_at, updated_at, analyzed_at, completed_at
+  </sql>
+
+  <select id="selectById" resultMap="consultationMap">
+    SELECT <include refid="consultationColumns"/>
+    FROM zysj.tcm_consult_session
+    WHERE id = #{id}
+  </select>
+
+  <insert id="insert" parameterType="com.platform.aix.tcm.model.TcmConsultation"
+          useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    INSERT INTO zysj.tcm_consult_session
+      (patient_name, gender, age, chief_complaint, present_illness,
+       inspection, auscultation, inquiry, palpation, status,
+       analysis_json, recommendation_count, created_at, updated_at, analyzed_at)
+    VALUES
+      (#{patientName}, #{gender}, #{age}, #{chiefComplaint}, #{presentIllness},
+       #{inspection}, #{auscultation}, #{inquiry}, #{palpation}, #{status},
+       CAST(#{analysisJson} AS jsonb), #{recommendationCount},
+       CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+  </insert>
+
+  <select id="selectPage" resultMap="listItemMap">
+    SELECT id, patient_name, gender, age, chief_complaint, status,
+           recommendation_count, created_at, updated_at, analyzed_at, completed_at
+    FROM zysj.tcm_consult_session
+    <where>
+      <if test="status != null and status != ''">
+        AND status = #{status}
+      </if>
+      <if test="keywordPattern != null and keywordPattern != ''">
+        AND (COALESCE(patient_name, '') ILIKE #{keywordPattern}
+             OR chief_complaint ILIKE #{keywordPattern})
+      </if>
+    </where>
+    ORDER BY id DESC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countPage" resultType="long">
+    SELECT COUNT(*)
+    FROM zysj.tcm_consult_session
+    <where>
+      <if test="status != null and status != ''">
+        AND status = #{status}
+      </if>
+      <if test="keywordPattern != null and keywordPattern != ''">
+        AND (COALESCE(patient_name, '') ILIKE #{keywordPattern}
+             OR chief_complaint ILIKE #{keywordPattern})
+      </if>
+    </where>
+  </select>
+
+  <update id="updateIntakeAndAnalysis" parameterType="com.platform.aix.tcm.model.TcmConsultation">
+    UPDATE zysj.tcm_consult_session
+    SET patient_name = #{patientName},
+        gender = #{gender},
+        age = #{age},
+        chief_complaint = #{chiefComplaint},
+        present_illness = #{presentIllness},
+        inspection = #{inspection},
+        auscultation = #{auscultation},
+        inquiry = #{inquiry},
+        palpation = #{palpation},
+        status = 'ANALYZED',
+        analysis_json = CAST(#{analysisJson} AS jsonb),
+        recommendation_count = #{recommendationCount},
+        updated_at = CURRENT_TIMESTAMP,
+        analyzed_at = CURRENT_TIMESTAMP,
+        completed_at = NULL
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateAnalysis">
+    UPDATE zysj.tcm_consult_session
+    SET analysis_json = CAST(#{analysisJson} AS jsonb),
+        recommendation_count = #{recommendationCount},
+        updated_at = CURRENT_TIMESTAMP,
+        analyzed_at = CURRENT_TIMESTAMP
+    WHERE id = #{id}
+  </update>
+
+  <update id="markCompleted">
+    UPDATE zysj.tcm_consult_session
+    SET status = 'COMPLETED',
+        completed_at = COALESCE(completed_at, CURRENT_TIMESTAMP),
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = #{id} AND status != 'COMPLETED'
+  </update>
+
+  <delete id="deleteById">
+    DELETE FROM zysj.tcm_consult_session WHERE id = #{id}
+  </delete>
+
+</mapper>

@@ -1,5 +1,8 @@
 package com.platform.aix.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.artofsolving.jodconverter.DocumentConverter;
 import com.artofsolving.jodconverter.openoffice.connection.SocketOpenOfficeConnection;
 import com.artofsolving.jodconverter.openoffice.converter.StreamOpenOfficeDocumentConverter;
@@ -30,6 +33,7 @@ import com.artofsolving.jodconverter.openoffice.connection.OpenOfficeConnection;
  */
 @RestController
 @RequestMapping("/api")
+@Tag(name = "文档在线预览", description = "文档在线预览接口")
 public class PreviewDocumentController {
 
     private static final Logger logger = LoggerFactory.getLogger(PreviewDocumentController.class);
@@ -45,6 +49,7 @@ public class PreviewDocumentController {
      * @throws IOException
      */
     @Transactional
+    @Operation(summary = "在线预览文件（图片/PDF/Office）")
     @RequestMapping("/preview")
     @ResponseBody
     public APIResponse preview(HttpServletRequest request, HttpServletResponse response, @RequestParam String filePath, @RequestParam String fileName) throws IOException, InterruptedException {

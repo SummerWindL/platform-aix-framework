@@ -1,5 +1,8 @@
 package com.platform.aix.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.dynamic.datasource.annotation.Master;
 import com.baomidou.dynamic.datasource.annotation.Slave;
@@ -23,6 +26,7 @@ import java.util.Objects;
 @RequestMapping("/user")
 @Slf4j
 @DS("slave_1")
+@Tag(name = "用户示例", description = "用户相关的示例接口")
 public class UserController {
 
     @Autowired
@@ -30,6 +34,7 @@ public class UserController {
     private ThreadLocal<UserService> userServiceThreadLocal = ThreadLocal.withInitial(()
             -> AppService.getBean(UserService.class));
 
+    @Operation(summary = "批量新增/更新用户")
     @PostMapping("/add")
     public void testRequestValidate(@RequestBody List<User> users){
         log.info("[开始插入User对象]");
@@ -37,6 +42,7 @@ public class UserController {
     }
 
 
+    @Operation(summary = "获取当前登录用户（拦截器示例）")
     @GetMapping("/getUser")
     public void testInterceptor(){
         log.info(UserUtil.getUserName());

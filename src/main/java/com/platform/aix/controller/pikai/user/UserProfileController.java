@@ -1,5 +1,8 @@
 package com.platform.aix.controller.pikai.user;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import cn.hutool.core.map.MapBuilder;
 import cn.hutool.core.map.MapUtil;
 import com.google.common.collect.Maps;
@@ -34,11 +37,13 @@ import java.util.UUID;
  */
 @RestController
 @RequestMapping("/pikai/api/user")
+@Tag(name = "小程序-用户资料", description = "小程序用户资料与密码接口")
 public class UserProfileController {
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
     private PikaiUserService pikaiUserService;
+    @Operation(summary = "查询用户资料")
     @GetMapping("profile/{userId}")
     public ApiResponse<PikaiUser> getPikaiUser(@PathVariable String userId){
         return ApiResponse.success(pikaiUserService.selectOne(userId));
@@ -52,6 +57,7 @@ public class UserProfileController {
      * @param userId
      * @return ResponseEntity<Map<String,Object>>
      */
+    @Operation(summary = "上传用户头像")
     @PostMapping("/avatar")
     public ApiResponse<Map<String, Object>> uploadAvatar(
             @RequestParam("avatar") MultipartFile file,
@@ -86,6 +92,7 @@ public class UserProfileController {
             throw new BusinessException(ResponseCode.INTERNAL_ERROR.getCode(), "服务器内部错误");
         }
     }
+    @Operation(summary = "更新用户资料")
     @PostMapping("profile")
     public ApiResponse<String> getPikaiUser(@RequestBody PikaiUserReq pikaiUserReq){
         PikaiUser user = new PikaiUser();
@@ -93,6 +100,7 @@ public class UserProfileController {
         pikaiUserService.doUpdate(user);
         return ApiResponse.success("成功");
     }
+    @Operation(summary = "修改用户密码")
     @PostMapping("password")
     public ApiResponse<String> updatePassword(@RequestBody PikaiPasswordReq pikaiPasswordReq){
         if (!StringUtil.equals(pikaiPasswordReq.getNewPassword(),pikaiPasswordReq.getConfirmPassword())){

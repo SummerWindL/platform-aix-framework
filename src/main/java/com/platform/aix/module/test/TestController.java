@@ -1,5 +1,8 @@
 package com.platform.aix.module.test;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.platform.aix.module.concurrency.TestThreadPoolManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +18,7 @@ import java.util.UUID;
  * @since V1.0.0
  */
 @RestController
+@Tag(name = "测试接口-线程池", description = "线程池压力测试接口")
 public class TestController {
     @Autowired
     TestThreadPoolManager testThreadPoolManager;
@@ -24,6 +28,7 @@ public class TestController {
      * @param id
      * @return
      */
+    @Operation(summary = "启动模拟下单（线程池测试）")
     @GetMapping("/start/{id}")
     public String start(@PathVariable Long id) {
         //模拟的随机数
@@ -39,6 +44,7 @@ public class TestController {
      * @param id
      * @return
      */
+    @Operation(summary = "停止测试线程池")
     @GetMapping("/end/{id}")
     public String end(@PathVariable Long id) {
 

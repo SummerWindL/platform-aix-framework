@@ -42,6 +42,23 @@ public interface PikaiTimelineContentMapper extends IMybatisMapper<PikaiTimeline
     int updateOrInsertSelective(PikaiTimelineContent record);
 
     /**
+     * 按 content_uid 做 PostgreSQL 原子 upsert（幂等保存）。
+     * content_uid 上有唯一索引，依赖 ON CONFLICT 避免并发时重复插入。
+     */
+    int upsertByContentUid(PikaiTimelineContent record);
+
+    /** 软删除：写入 deleted_at，不物理删除 */
+    int softDeleteById(@Param("id") Integer id);
+
+    int restoreById(@Param("id") Integer id);
+
+    List<PikaiTimelineContent> selectTrashByUserId(@Param("userId") String userId);
+
+    List<Map<String,Object>> countTagsByUser(@Param("userId") String userId);
+
+    int renameTagByUser(@Param("userId") String userId, @Param("oldTag") String oldTag, @Param("newTag") String newTag);
+
+    /**
      * 统计用户文章数量
      * @author fuyanliang
      * @date 2025/5/9 17:51

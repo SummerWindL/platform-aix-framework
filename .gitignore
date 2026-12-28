@@ -31,3 +31,17 @@ hs_err_pid*
 target
 cache
 
+# 本地时间线图片上传目录
+uploads/
+
+# RocksDB / LevelDB 运行时生成的本地数据（不要提交）
+CURRENT
+CURRENT.bak
+IDENTITY
+LOCK
+LOG
+LOG.old.*
+MANIFEST-*
+OPTIONS-*
+*.sst
+*.ldb

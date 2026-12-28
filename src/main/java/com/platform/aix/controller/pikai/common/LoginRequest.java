@@ -10,6 +10,8 @@ public class LoginRequest {
     private String password;
     private String captcha;
     private String uuid; // 新增
+    // 前端「暂不校验，直接登录」按钮使用：为 true 时跳过邮箱验证状态检查（仍会校验密码）
+    private Boolean skipEmailVerification;
 
     public String getCaptcha() {
         return captcha;
@@ -25,6 +27,14 @@ public class LoginRequest {
 
     public void setUuid(String uuid) {
         this.uuid = uuid;
+    }
+
+    public Boolean getSkipEmailVerification() {
+        return skipEmailVerification;
+    }
+
+    public void setSkipEmailVerification(Boolean skipEmailVerification) {
+        this.skipEmailVerification = skipEmailVerification;
     }
 
     public String getEmail() {

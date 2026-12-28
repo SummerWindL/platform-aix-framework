@@ -62,4 +62,17 @@ public interface PikaiTimelineContentService extends AsyncService<Integer, Pikai
     List<PikaiTimelineContent> queryContentByKeyword(String keyword, String userId);
 
     List<Map<String,Object>> countUserContentNum(String userId);
+
+    /** 软删除到回收站 */
+    int softDeletePikaiTimelineContent(Integer id);
+
+    /** 从回收站恢复 */
+    int restorePikaiTimelineContent(Integer id);
+
+    /** 当前用户的回收站内容 */
+    List<PikaiTimelineContent> queryTrashContent(String userId);
+
+    List<Map<String,Object>> countTagsByUser(String userId);
+
+    int renameTagByUser(String userId, String oldTag, String newTag);
 }

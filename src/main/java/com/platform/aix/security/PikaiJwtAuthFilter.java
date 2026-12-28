@@ -31,15 +31,21 @@ public class PikaiJwtAuthFilter extends OncePerRequestFilter {
         if (!path.startsWith("/pikai/api/")) {
             return true;
         }
-        return path.startsWith("/pikai/api/auth/") || path.startsWith("/pikai/api/email/");
+        return path.startsWith("/pikai/api/auth/")
+                || path.startsWith("/pikai/api/email/");
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+        boolean publicBoard = request.getRequestURI().startsWith("/pikai/api/board/");
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer ")) {
-            unauthorized(response);
+            if (publicBoard) {
+                filterChain.doFilter(request, response);
+            } else {
+                unauthorized(response);
+            }
             return;
         }
         try {
@@ -69,7 +75,11 @@ public class PikaiJwtAuthFilter extends OncePerRequestFilter {
             request.setAttribute(REQUEST_USER_ID_ATTR, userId);
             filterChain.doFilter(request, response);
         } catch (Exception ex) {
-            unauthorized(response);
+            if (publicBoard) {
+                filterChain.doFilter(request, response);
+            } else {
+                unauthorized(response);
+            }
         }
     }
 

@@ -12,7 +12,8 @@ public class SignatureUtil {
     /**
      * 验证签名
      */
-    public static boolean check(String token, String signature, String timestamp, String nonce) {
+    public static boolean
+    check(String token, String signature, String timestamp, String nonce) {
         String[] arr = new String[]{token, timestamp, nonce};
         // 将token、timestamp、nonce三个参数进行字典序排序
         sort(arr);

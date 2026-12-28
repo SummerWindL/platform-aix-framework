@@ -20,6 +20,7 @@ import com.platform.common.util.BeanUtil;
 import com.platform.common.util.DateUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -38,6 +39,7 @@ import java.util.Map;
  */
 @Slf4j
 @Service
+@DependsOn("pikaiTimelineSocialSchemaInitializer")
 public class PikaiTimelineContentServiceImpl extends AsyncServiceImpl<Integer, PikaiTimelineContent> implements PikaiTimelineContentService {
 
     @Autowired
@@ -72,6 +74,15 @@ public class PikaiTimelineContentServiceImpl extends AsyncServiceImpl<Integer, P
         PikaiTimelineContent pikaiTimelineContent = new PikaiTimelineContent();
         BeanUtil.copyPropertiesIgnoreNull(pikaiTimelineContent,content);
         pikaiTimelineContent.setUpdateTime(DateUtil.now());
+
+        String contentUid = pikaiTimelineContent.getContentUid();
+        if (contentUid != null && !contentUid.trim().isEmpty()) {
+            // 幂等保存：content_uid 唯一索引 + ON CONFLICT 原子 upsert（并发请求也只会有一条记录）
+            pikaiTimelineContent.setContentUid(contentUid.trim());
+            return mapper.upsertByContentUid(pikaiTimelineContent);
+        }
+
+        // 兼容没有 contentUid 的旧请求，保持旧行为
         return mapper.updateOrInsertSelective(pikaiTimelineContent);
     }
 
@@ -83,6 +94,31 @@ public class PikaiTimelineContentServiceImpl extends AsyncServiceImpl<Integer, P
     @Override
     public int deletPikaiTimelineContent(Integer id) {
         return mapper.deleteByPrimaryKey(id);
+    }
+
+    @Override
+    public int softDeletePikaiTimelineContent(Integer id) {
+        return mapper.softDeleteById(id);
+    }
+
+    @Override
+    public int restorePikaiTimelineContent(Integer id) {
+        return mapper.restoreById(id);
+    }
+
+    @Override
+    public List<PikaiTimelineContent> queryTrashContent(String userId) {
+        return mapper.selectTrashByUserId(userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> countTagsByUser(String userId) {
+        return mapper.countTagsByUser(userId);
+    }
+
+    @Override
+    public int renameTagByUser(String userId, String oldTag, String newTag) {
+        return mapper.renameTagByUser(userId, oldTag, newTag);
     }
 
     @Override
@@ -99,6 +135,8 @@ public class PikaiTimelineContentServiceImpl extends AsyncServiceImpl<Integer, P
         // 只有 userId 字段属于查询条件；不能整体 copy 到 Example（字段不匹配会退化成全表查询）。
         pikaiTimelineContentExample.createCriteria().andUserIdEqualTo(contentReq.getUserId());
         List<PikaiTimelineContent> pikaiTimelineContents = mapper.selectByExample(pikaiTimelineContentExample);
+        // 回收站里的记录不返回主页 / 搜索 / 热力图
+        pikaiTimelineContents.removeIf(item -> item.getDeletedAt() != null);
         log.info("====数据初始化Algolia开始====");
         // 将内容放到Algolia中
         // Connect and authenticate with your Algolia app

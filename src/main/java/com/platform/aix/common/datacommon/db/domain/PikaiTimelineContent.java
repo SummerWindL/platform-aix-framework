@@ -50,6 +50,43 @@ public class PikaiTimelineContent extends BaseEntity implements Serializable, Pi
         this.contentUid = contentUid;
     }
 
+    /** 可见范围：PRIVATE 仅自己可见；PUBLIC 公开到看板（含游客可见） */
+    private String visibility;
+
+    public String getVisibility() {
+        return visibility;
+    }
+
+    public void setVisibility(String visibility) {
+        this.visibility = visibility == null ? null : visibility.trim();
+    }
+
+    /** 软删除时间：null 表示正常，非 null 表示在回收站 */
+    private Date deletedAt;
+
+    public Date getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(Date deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    /** 记录附加信息：地点 / 天气 / 心情 / 评分（1-5，0 表示未评分） */
+    private String location;
+    private String weather;
+    private String mood;
+    private Integer rating;
+
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location == null ? null : location.trim(); }
+    public String getWeather() { return weather; }
+    public void setWeather(String weather) { this.weather = weather == null ? null : weather.trim(); }
+    public String getMood() { return mood; }
+    public void setMood(String mood) { this.mood = mood == null ? null : mood.trim(); }
+    public Integer getRating() { return rating; }
+    public void setRating(Integer rating) { this.rating = rating; }
+
     public Integer getId() {
         return id;
     }

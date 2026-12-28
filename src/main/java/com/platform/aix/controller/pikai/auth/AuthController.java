@@ -220,11 +220,15 @@ public class AuthController{
             throw new BusinessException(ResponseCode.ACCOUNT_DISABLED.getCode(), "账户已被禁用");
         }
 
-        // 检查邮箱是否通过验证
-        DictItem item = DictUtil.getItem("EMAIL_VERIFICATION_STATUS", "VERIFIED");
-        List<PikaiEmailVerification> byUserIdAndStatusOrderByCreateTimeDesc = pikaiEmailVerificationService.findByUserIdAndStatusOrderByCreateTimeDesc(user.getUserId(), item.getItemCode());
-        if (CollectionUtils.isEmpty(byUserIdAndStatusOrderByCreateTimeDesc)|| !StringUtil.equals("VERIFIED",byUserIdAndStatusOrderByCreateTimeDesc.stream().findFirst().get().getStatus())) {
-            throw new BusinessException(ResponseCode.EMAIL_VERIFICATION_NOT_PASS.getCode(), "未通过邮箱检验");
+        // 检查邮箱是否通过验证（前端「暂不校验，直接登录」会显式传入 skipEmailVerification=true）
+        if (Boolean.TRUE.equals(loginRequest.getSkipEmailVerification())) {
+            log.warn("用户 {} 登录时选择暂不校验邮箱，已跳过邮箱验证状态检查", loginRequest.getEmail());
+        } else {
+            DictItem item = DictUtil.getItem("EMAIL_VERIFICATION_STATUS", "VERIFIED");
+            List<PikaiEmailVerification> byUserIdAndStatusOrderByCreateTimeDesc = pikaiEmailVerificationService.findByUserIdAndStatusOrderByCreateTimeDesc(user.getUserId(), item.getItemCode());
+            if (CollectionUtils.isEmpty(byUserIdAndStatusOrderByCreateTimeDesc)|| !StringUtil.equals("VERIFIED",byUserIdAndStatusOrderByCreateTimeDesc.stream().findFirst().get().getStatus())) {
+                throw new BusinessException(ResponseCode.EMAIL_VERIFICATION_NOT_PASS.getCode(), "未通过邮箱检验");
+            }
         }
 
         // 3. 验证密码

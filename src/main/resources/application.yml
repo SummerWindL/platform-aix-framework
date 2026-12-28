@@ -20,6 +20,10 @@ logging:
               BasicBinder: WARN
 
 spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
   main:
     allow-bean-definition-overriding: true # 存在repo相同的情况 原phis的存储过程与aigw重名
   # ES 客户端由 RestHighLevelClientConfig 按 es.esEnabled 条件装配（见 application-es.yml）。
